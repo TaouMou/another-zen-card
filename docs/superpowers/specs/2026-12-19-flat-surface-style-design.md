@@ -42,10 +42,12 @@ page stay solid.
   color hid it). In Flat the selected tab and the fields are see-through fills
   and the window dots are stronger.
 - Linux, Flat, with `zen.widget.linux.transparency` and the "my desktop blurs
-  Zen's window" setting on: the same, plus a soft 1px rim around the window.
+  Zen's window" setting on: the same.
 - Linux, Cards, with `zen.widget.linux.transparency` on: the desktop through
   the same 50% tint, not blurred. Nothing sits on the background in Cards, so it
   stays readable.
+- Linux, both styles: a soft 1px rim around the see-through window, except when
+  it's maximized, tiled or full screen. Windows and macOS draw their own edge.
 - Elsewhere, and with reduced transparency: a vertical gradient of the frame
   color, 4 levels lighter at the top and 4 darker at the bottom. Zen 1.27.1b
   has no KWin blur protocol, and the desktop showing through sharp behind
