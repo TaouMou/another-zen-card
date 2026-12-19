@@ -88,53 +88,6 @@
     }
   }
 
-  /* ---- Flat surface style ----
-     Same values as chrome.css, so these pages match the toolbar above
-     them. */
-  @media -moz-pref("mod.zencard.surface", "flat") {
-    :root {
-      --zc-frame: #1b1a19;
-      --zc-page: color-mix(in srgb, var(--zc-text) 9%, var(--zc-frame));
-      --zc-surface: color-mix(in srgb, var(--zc-text) 14%, var(--zc-frame));
-      --zc-raised: color-mix(in srgb, var(--zc-text) 18%, var(--zc-frame));
-      --zc-line: color-mix(in srgb, var(--zc-text) 18%, var(--zc-frame));
-    }
-
-    @media -moz-pref("mod.zencard.palette", "ink") {
-      :root {
-        --zc-frame: #101010;
-      }
-    }
-
-    @media -moz-pref("mod.zencard.palette", "slate") {
-      :root {
-        --zc-frame: #101317;
-      }
-    }
-
-    @media -moz-pref("mod.zencard.mode", "light") or ((not -moz-pref("mod.zencard.mode", "dark")) and (-moz-pref("zen.view.window.scheme", 1) or (-moz-pref("zen.view.window.scheme", 2) and (not (-moz-system-dark-theme))))) {
-      :root {
-        --zc-frame: #e9e5da;
-        --zc-page: color-mix(in srgb, white 92%, var(--zc-frame));
-        --zc-surface: color-mix(in srgb, white 45%, var(--zc-frame));
-        --zc-raised: color-mix(in srgb, white 70%, var(--zc-frame));
-        --zc-line: color-mix(in srgb, var(--zc-text) 10%, var(--zc-frame));
-      }
-
-      @media -moz-pref("mod.zencard.palette", "ink") {
-        :root {
-          --zc-frame: #e4e4e4;
-        }
-      }
-
-      @media -moz-pref("mod.zencard.palette", "slate") {
-        :root {
-          --zc-frame: #dde2e8;
-        }
-      }
-    }
-  }
-
   /* ---- Feed the palette into Zen's and Firefox's page variables ---- */
   :root {
     color-scheme: var(--zc-scheme) !important;

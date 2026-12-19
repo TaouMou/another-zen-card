@@ -14,7 +14,6 @@ one bright surface and almost nothing has an outline.
 |---|---|---|
 | Surface style: Cards / Flat | `mod.zencard.surface` (`cards`, `flat`) | Cards |
 | Soft window background | `mod.zencard.softbackground` | Off |
-| My desktop blurs Zen's window (Linux) | `mod.zencard.desktopblur` | Off |
 
 With both at their defaults, nothing changes from before.
 
@@ -28,7 +27,8 @@ With both at their defaults, nothing changes from before.
   active tab styles keep their own look.
 - Address field in the sidebar, Essentials and the space switcher's track: one
   quiet fill, no borders.
-- A wider step between frame and page. Custom keeps its frame color.
+- The same palette as Cards. A wider step between frame and page was tried and
+  dropped: the two styles should share their colors.
 - Compact mode: whatever floats over the page stays a solid card.
 
 ### Soft window background
@@ -36,21 +36,17 @@ With both at their defaults, nothing changes from before.
 Works with both styles and only changes the window's background; cards and the
 page stay solid.
 
-- Windows 11 and macOS: the blurred desktop through the frame color at 85%,
-  in both styles. Lighter tints (50% in Cards, 45% in Flat) were tried on a real
-  desktop and let too much of the wallpaper's color through. In Flat the selected tab and the fields are see-through fills
-  and the window dots are stronger.
-- Linux, Flat, with `zen.widget.linux.transparency` and the "my desktop blurs
-  Zen's window" setting on: the same.
-- Linux, Cards, with `zen.widget.linux.transparency` on: the desktop through
-  the same tint, not blurred. Nothing sits on the background in Cards, so it
-  stays readable.
+- Windows 11 and macOS: the blurred desktop through the frame color at 85%, in
+  both styles. Lighter tints (50% in Cards, 45% in Flat) were tried on a real
+  desktop and let too much of the wallpaper's color through.
+- Linux, both styles, with `zen.widget.linux.transparency` on: the same. It's
+  only blurred if something like a KWin add-on does it, but at 85% Flat's tabs
+  stay readable without blur too, so there's no separate setting for it.
 - Linux, both styles: a soft 1px rim around the see-through window, except when
   it's maximized, tiled or full screen. Windows and macOS draw their own edge.
 - Elsewhere, and with reduced transparency: a vertical gradient of the frame
   color, 4 levels lighter at the top and 4 darker at the bottom. Zen 1.27.1b
-  has no KWin blur protocol, and the desktop showing through sharp behind
-  Flat's tabs was rejected.
+  has no KWin blur protocol of its own.
 
 ## Not included
 

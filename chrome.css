@@ -129,73 +129,6 @@
   }
 }
 
-/* ---- Flat surface style ----
-   The sidebar sits straight on the window's frame and the page is the one
-   bright surface, so the step between the two is wider than in Cards.
-   Custom keeps its own frame color; only the surfaces on it change. */
-@media -moz-pref("mod.zencard.surface", "flat") {
-  :root {
-    --zc-frame: #1b1a19;
-    --zc-page: color-mix(in srgb, var(--zc-text) 9%, var(--zc-frame));
-    --zc-surface: color-mix(in srgb, var(--zc-text) 14%, var(--zc-frame));
-    --zc-raised: color-mix(in srgb, var(--zc-text) 18%, var(--zc-frame));
-    --zc-line: color-mix(in srgb, var(--zc-text) 18%, var(--zc-frame));
-  }
-
-  @media -moz-pref("mod.zencard.palette", "ink") {
-    :root {
-      --zc-frame: #101010;
-    }
-  }
-
-  @media -moz-pref("mod.zencard.palette", "slate") {
-    :root {
-      --zc-frame: #101317;
-    }
-  }
-
-  @media -moz-pref("mod.zencard.mode", "light") or ((not -moz-pref("mod.zencard.mode", "dark")) and (-moz-pref("zen.view.window.scheme", 1) or (-moz-pref("zen.view.window.scheme", 2) and (not (-moz-system-dark-theme))))) {
-    :root {
-      --zc-frame: #e9e5da;
-      --zc-page: color-mix(in srgb, white 92%, var(--zc-frame));
-      --zc-surface: color-mix(in srgb, white 45%, var(--zc-frame));
-      --zc-raised: color-mix(in srgb, white 70%, var(--zc-frame));
-      --zc-line: color-mix(in srgb, var(--zc-text) 10%, var(--zc-frame));
-    }
-
-    @media -moz-pref("mod.zencard.palette", "ink") {
-      :root {
-        --zc-frame: #e4e4e4;
-      }
-    }
-
-    @media -moz-pref("mod.zencard.palette", "slate") {
-      :root {
-        --zc-frame: #dde2e8;
-      }
-    }
-  }
-
-  @media -moz-pref("mod.zencard.palette", "custom") {
-    :root {
-      --zc-frame: var(--mod-zencard-frame, #1f1e1d);
-      --zc-page: color-mix(in srgb, var(--zc-text) 9%, var(--zc-frame));
-      --zc-surface: color-mix(in srgb, var(--zc-text) 14%, var(--zc-frame));
-      --zc-raised: color-mix(in srgb, var(--zc-text) 18%, var(--zc-frame));
-      --zc-line: color-mix(in srgb, var(--zc-text) 18%, var(--zc-frame));
-    }
-
-    @media -moz-pref("mod.zencard.customlight") {
-      :root {
-        --zc-page: color-mix(in srgb, white 92%, var(--zc-frame));
-        --zc-surface: color-mix(in srgb, white 45%, var(--zc-frame));
-        --zc-raised: color-mix(in srgb, white 70%, var(--zc-frame));
-        --zc-line: color-mix(in srgb, var(--zc-text) 10%, var(--zc-frame));
-      }
-    }
-  }
-}
-
 /* ---- Surface roles ----
    What differs between the Cards and Flat surface styles, named by what
    it's for. Rules that stay the same in both use the palette directly. */
@@ -396,10 +329,8 @@
    of the frame's own color, or, where Zen can blur what's behind the
    window (Windows 11's backdrop and macOS), the desktop through a tint of
    it. On Linux Zen never asks for blur, so the desktop shows through
-   sharp, and only once Zen's own transparency pref is on. That's fine in
-   the gaps between the Cards, but not behind Flat's tabs, so Flat keeps
-   the gradient there, unless the "desktop blurs Zen" checkbox says
-   something like a KWin add-on does the blurring. */
+   sharp unless something like a KWin add-on blurs it, and only once Zen's
+   own transparency pref is on. */
 @media -moz-pref("mod.zencard.softbackground") {
   :root:not([zen-private-window="true"]) {
     & #zen-main-app-wrapper {
@@ -415,12 +346,13 @@
     }
   }
 
-  @media ((-moz-windows-mica) or (-moz-platform: macos) or ((-moz-platform: linux) and -moz-pref("zen.widget.linux.transparency") and ((not -moz-pref("mod.zencard.surface", "flat")) or -moz-pref("mod.zencard.desktopblur")))) and (not (prefers-reduced-transparency: reduce)) {
+  @media ((-moz-windows-mica) or (-moz-platform: macos) or ((-moz-platform: linux) and -moz-pref("zen.widget.linux.transparency"))) and (not (prefers-reduced-transparency: reduce)) {
     :root:not([popup-window], [customizing]):not([zen-private-window="true"]) {
       --zen-themed-toolbar-bg-transparent: transparent !important;
       background: transparent !important;
 
-      /* Mostly the frame color, so the desktop only tints it */
+      /* Mostly the frame color, so the desktop only tints it and Flat's
+         tabs stay readable on it, even without blur */
       & #zen-main-app-wrapper {
         background: color-mix(in srgb, var(--zc-frame) 85%, transparent) !important;
       }
@@ -437,20 +369,6 @@
     @media (-moz-platform: linux) {
       :root:not([popup-window], [customizing], [tiled], [sizemode="maximized"], [sizemode="fullscreen"]):not([zen-private-window="true"]) #zen-main-app-wrapper {
         box-shadow: inset 0 0 0 1px light-dark(rgb(255 255 255 / 45%), rgb(255 255 255 / 14%)) !important;
-      }
-    }
-
-    /* In Flat the tabs and fields sit right on it, so they're see-through
-       as well */
-    @media -moz-pref("mod.zencard.surface", "flat") {
-      :root:not([popup-window], [customizing]):not([zen-private-window="true"]) {
-        --zc-selected: light-dark(color-mix(in srgb, white 86%, transparent), color-mix(in srgb, var(--zc-text) 18%, transparent));
-        --zc-selected-essential: var(--zc-selected);
-        --zc-selected-line: light-dark(transparent, color-mix(in srgb, var(--zc-text) 10%, transparent));
-        --zc-field: color-mix(in srgb, var(--zc-text) 10%, transparent);
-        --zc-field-hover: color-mix(in srgb, var(--zc-text) 14%, transparent);
-        --zc-window-dot: color-mix(in srgb, currentColor 30%, transparent);
-        --zc-window-dot-close: color-mix(in srgb, var(--zc-accent) 70%, transparent);
       }
     }
   }
@@ -874,7 +792,7 @@
         height: 12px !important;
         border-radius: 50% !important;
         corner-shape: round !important;
-        background-color: var(--zc-window-dot, color-mix(in srgb, currentColor 22%, transparent)) !important;
+        background-color: color-mix(in srgb, currentColor 22%, transparent) !important;
         transition: background-color 0.2s ease !important;
       }
 
@@ -885,7 +803,7 @@
 
     /* Close is a dimmed accent at rest and the full accent on hover */
     & .titlebar-close::before {
-      background-color: var(--zc-window-dot-close, color-mix(in srgb, var(--zc-accent) 40%, transparent)) !important;
+      background-color: color-mix(in srgb, var(--zc-accent) 40%, transparent) !important;
     }
 
     & .titlebar-close:hover::before {

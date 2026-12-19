@@ -36,9 +36,7 @@ Each palette has a dark and a light version. By default the theme follows Zen's 
 3. In Sine's install box, enter `TaouMou/another-zen-card` and click **Install**, then restart Zen.
 4. For the full card look, switch Zen to the **Sidebar and top toolbar** layout (or set `zen.view.use-single-toolbar` to `false` in `about:config`). In the sidebar-only layout, the page alone becomes the card.
 
-In the Flat surface style, the built-in palettes use a slightly deeper background, so the page stands out without outlines around the sidebar.
-
-To show the desktop on Linux, set `zen.widget.linux.transparency` to `true` in `about:config`, restart Zen and turn on the soft window background. Zen doesn't ask for blur on Linux, so the desktop looks sharp unless something else blurs it, such as a KWin add-on with force blur. If yours does, turn on "My desktop blurs Zen's window" and Flat's sidebar shows the desktop too; without it, Flat keeps the gradient.
+To show the desktop on Linux, set `zen.widget.linux.transparency` to `true` in `about:config`, restart Zen and turn on the soft window background. Zen doesn't ask for blur on Linux, so the desktop looks sharp unless something else blurs it, such as a KWin add-on with force blur.
 
 The theme replaces the colors from Zen's theme picker, so changes made there won't show while it's on.
 
@@ -52,7 +50,6 @@ The theme replaces the colors from Zen's theme picker, so changes made there won
 | Custom palette is light (Custom ignores Mode) | Off |
 | Surface style | Cards |
 | Soft window background | Off |
-| My desktop blurs Zen's window (Linux) | Off |
 | Active tab style | Soft fill |
 | Address bar style | Centered, no background (domain only) |
 | Interface font | System |
