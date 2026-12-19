@@ -3,8 +3,8 @@
 // @description    Shows only the domain in the centered address bar, cross-fades the
 //                 Library, moves the window buttons into the sidebar, shows Customize
 //                 Toolbar in the current layout, opens extension popups from the
-//                 Extensions button, themes the settings dialogs, and leaves the
-//                 address bar unfocused at startup.
+//                 Extensions button, themes the settings dialogs, can open settings
+//                 in a tab, and leaves the address bar unfocused at startup.
 // @include        main
 // ==/UserScript==
 
@@ -471,6 +471,33 @@
     }
   }
 
+  // ---- Settings in a tab ----
+  // Since Zen 1.25 the Settings button, menu item and shortcut open Zen's
+  // own settings window, with no setting to turn that off. They all call
+  // openPreferences() without naming a section; with the checkbox on, open
+  // Firefox's settings page for those calls instead, or go to its tab as
+  // it is when there is one. Links to a section already use that page, and
+  // its "Zen Settings" button still opens the window.
+  const PREF_SETTINGS_TAB = "mod.zencard.settingstab";
+  let originalOpenPreferences = null;
+
+  function openSettings(paneID, extraArgs) {
+    if (paneID || extraArgs?.urlParams || !Services.prefs.getBoolPref(PREF_SETTINGS_TAB, false)) {
+      return originalOpenPreferences.call(window, paneID, extraArgs);
+    }
+    // A new object each time: switchToTabHavingURI removes options from it
+    const open = (url, openNew) =>
+      switchToTabHavingURI(url, openNew, {
+        ignoreFragment: "whenComparing",
+        ignoreQueryString: true,
+        triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
+      });
+    if (!open("about:settings", false)) {
+      open("about:preferences#general", true);
+    }
+    return Promise.resolve();
+  }
+
   function init() {
     releaseStartupFocus();
     anchorExtensionPopups();
@@ -520,6 +547,11 @@
       gURLBar._zenTrimURL = timed("address bar", trimToDomain);
       Services.prefs.addObserver(PREF_URLBAR, urlbarPrefObserver);
       refreshUrlbar();
+    }
+
+    if (typeof window.openPreferences === "function") {
+      originalOpenPreferences = window.openPreferences;
+      window.openPreferences = timed("settings", openSettings);
     }
 
     window.addEventListener(

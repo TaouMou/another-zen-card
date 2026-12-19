@@ -189,5 +189,11 @@
     "label": "Don't fade unloaded tabs",
     "type": "checkbox",
     "defaultValue": false
+  },
+  {
+    "property": "mod.zencard.settingstab",
+    "label": "Open settings in a tab",
+    "type": "checkbox",
+    "defaultValue": false
   }
 ]

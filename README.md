@@ -13,6 +13,7 @@ A solid theme for [Zen Browser](https://zen-browser.app).
 - **Compact mode**: whatever Zen hides (the sidebar, the toolbar or both) comes back as a floating card lined up with the page card, fading in with a short slide; a faint mark at the window's edge shows where the hidden sidebar is, and the address bar no longer takes focus at startup (the script)
 - **Four active tab styles**, all see-through so they suit the soft window background: Soft (gray), Accent (accent tint), Bright (frosted) and Bar (Soft with a small accent bar)
 - **Ghost tabs**: tabs that aren't loaded yet are faded and grey
+- **Settings in a tab** (optional): the Settings button opens the full settings page in a tab instead of Zen's settings window (the script)
 - Optional serif or mono interface font
 - **Settings pages** (about:preferences, about:addons, about:config...) use the same palette. The Custom palette falls back to Warm graphite there
 
@@ -54,6 +55,7 @@ The theme replaces the colors from Zen's theme picker, so changes made there won
 | Address bar | Centered (domain only, no box) |
 | Font | System |
 | Don't fade unloaded tabs | Off |
+| Open settings in a tab | Off |
 
 For a separate Extensions button in the toolbar (instead of extensions inside the address bar's site panel), set `zen.theme.hide-unified-extensions-button` to `false` in `about:config` and restart Zen. The theme styles both panels.
 

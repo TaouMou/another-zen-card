@@ -7,7 +7,7 @@
   "scripts": {
     "card-tint.uc.js": {
       "name": "Card helpers",
-      "description": "Shows only the domain in the centered address bar, cross-fades the Library, moves the window buttons into the sidebar, opens extension popups from the Extensions button, themes the settings dialogs, keeps Customize Toolbar in the current layout, and leaves the address bar unfocused at startup.",
+      "description": "Shows only the domain in the centered address bar, cross-fades the Library, moves the window buttons into the sidebar, opens extension popups from the Extensions button, themes the settings dialogs, can open settings in a tab, keeps Customize Toolbar in the current layout, and leaves the address bar unfocused at startup.",
       "include": ["chrome://browser/content/browser.xhtml"]
     }
   },
@@ -18,9 +18,9 @@
   "readme": "README.md",
   "preferences": "preferences.json",
   "author": "TaouMou",
-  "version": "0.8.8",
+  "version": "0.8.9",
   "tags": ["Theme"],
   "createdAt": "2026-10-31",
-  "updatedAt": "2026-12-19T16:45:18Z",
+  "updatedAt": "2026-12-19T16:53:33Z",
   "fork": ["zen"]
 }
