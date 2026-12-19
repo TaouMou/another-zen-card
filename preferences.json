@@ -87,6 +87,30 @@
     "label": "Interface"
   },
   {
+    "property": "mod.zencard.surface",
+    "label": "Surface style",
+    "type": "dropdown",
+    "value": "string",
+    "defaultValue": "cards",
+    "placeholder": false,
+    "options": [
+      {
+        "label": "Cards: the sidebar and page are outlined",
+        "value": "cards"
+      },
+      {
+        "label": "Flat: the sidebar sits on the window",
+        "value": "flat"
+      }
+    ]
+  },
+  {
+    "property": "mod.zencard.softbackground",
+    "label": "Soft window background (blurred desktop on Windows 11 and macOS, a subtle gradient elsewhere)",
+    "type": "checkbox",
+    "defaultValue": false
+  },
+  {
     "property": "mod.zencard.font",
     "label": "Interface font",
     "type": "dropdown",

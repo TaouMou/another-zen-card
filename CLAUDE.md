@@ -1,6 +1,6 @@
 # Another Zen Card
 
-A solid, glass-free theme for Zen Browser, installed through the Sine mod manager. Repo: `TaouMou/another-zen-card`. Built against Zen 1.24b (Oct 2026).
+A solid theme for Zen Browser (see-through only with the optional soft window background), installed through the Sine mod manager. Repo: `TaouMou/another-zen-card`. Built against Zen 1.24b (Oct 2026).
 
 ## Files
 
@@ -17,6 +17,12 @@ A solid, glass-free theme for Zen Browser, installed through the Sine mod manage
 - Write CSS so the state before Sine has saved any pref is the intended default (checkbox names are phrased so "off" is the default; dropdown defaults are the selectors' fallback).
 - Scripts only run for mods outside Sine's store when `sine.allow-unsafe-js` is on. The CSS must still look right without the script.
 - Sine updates a mod only when `updatedAt` in `theme.json` is newer than the installed copy. **On every push, set `updatedAt` to the current UTC time as a full ISO timestamp** and bump `version`.
+
+## Surface styles
+
+- `mod.zencard.surface` is `cards` (default) or `flat`. What differs is in the "Surface roles" variables (`--zc-dock`, `--zc-selected`, `--zc-field`, `--zc-toolbar-line`...); use those in rules for the docked sidebar, selected items and quiet fields, and the palette directly for anything that looks the same in both. Flat's palette values are in both `chrome.css` and `content.css`.
+- Floating cards (compact mode) are the page color in both styles, so Flat's page-colored selection is switched back to the Cards colors on the floating `#navigator-toolbox`.
+- `mod.zencard.softbackground` only changes the window's background; cards stay solid. It shows the desktop only where Zen can blur it (`-moz-windows-mica`, macOS). Zen 1.27.1b has no KWin blur protocol, so Linux gets a gradient of the frame color.
 
 ## Zen structure the theme relies on
 

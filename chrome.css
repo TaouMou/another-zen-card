@@ -3,6 +3,8 @@
  *  Another Zen Card - a solid, glass-free theme for Zen
  *
  *  - Fixed palettes instead of the workspace gradient
+ *  - Two surface styles: Cards (the default) outlines the sidebar
+ *    and the page; Flat leaves the sidebar on the window's frame
  *  - Page and top toolbar become one outlined card
  *    (needs the "Sidebar and top toolbar" layout; in the
  *    sidebar-only layout the page alone becomes the card)
@@ -127,6 +129,114 @@
   }
 }
 
+/* ---- Flat surface style ----
+   The sidebar sits straight on the window's frame and the page is the one
+   bright surface, so the step between the two is wider than in Cards.
+   Custom keeps its own frame color; only the surfaces on it change. */
+@media -moz-pref("mod.zencard.surface", "flat") {
+  :root {
+    --zc-frame: #1b1a19;
+    --zc-page: color-mix(in srgb, var(--zc-text) 9%, var(--zc-frame));
+    --zc-surface: color-mix(in srgb, var(--zc-text) 14%, var(--zc-frame));
+    --zc-raised: color-mix(in srgb, var(--zc-text) 18%, var(--zc-frame));
+    --zc-line: color-mix(in srgb, var(--zc-text) 18%, var(--zc-frame));
+  }
+
+  @media -moz-pref("mod.zencard.palette", "ink") {
+    :root {
+      --zc-frame: #101010;
+    }
+  }
+
+  @media -moz-pref("mod.zencard.palette", "slate") {
+    :root {
+      --zc-frame: #101317;
+    }
+  }
+
+  @media -moz-pref("mod.zencard.mode", "light") or ((not -moz-pref("mod.zencard.mode", "dark")) and (-moz-pref("zen.view.window.scheme", 1) or (-moz-pref("zen.view.window.scheme", 2) and (not (-moz-system-dark-theme))))) {
+    :root {
+      --zc-frame: #e9e5da;
+      --zc-page: color-mix(in srgb, white 92%, var(--zc-frame));
+      --zc-surface: color-mix(in srgb, white 45%, var(--zc-frame));
+      --zc-raised: color-mix(in srgb, white 70%, var(--zc-frame));
+      --zc-line: color-mix(in srgb, var(--zc-text) 10%, var(--zc-frame));
+    }
+
+    @media -moz-pref("mod.zencard.palette", "ink") {
+      :root {
+        --zc-frame: #e4e4e4;
+      }
+    }
+
+    @media -moz-pref("mod.zencard.palette", "slate") {
+      :root {
+        --zc-frame: #dde2e8;
+      }
+    }
+  }
+
+  @media -moz-pref("mod.zencard.palette", "custom") {
+    :root {
+      --zc-frame: var(--mod-zencard-frame, #1f1e1d);
+      --zc-page: color-mix(in srgb, var(--zc-text) 9%, var(--zc-frame));
+      --zc-surface: color-mix(in srgb, var(--zc-text) 14%, var(--zc-frame));
+      --zc-raised: color-mix(in srgb, var(--zc-text) 18%, var(--zc-frame));
+      --zc-line: color-mix(in srgb, var(--zc-text) 18%, var(--zc-frame));
+    }
+
+    @media -moz-pref("mod.zencard.customlight") {
+      :root {
+        --zc-page: color-mix(in srgb, white 92%, var(--zc-frame));
+        --zc-surface: color-mix(in srgb, white 45%, var(--zc-frame));
+        --zc-raised: color-mix(in srgb, white 70%, var(--zc-frame));
+        --zc-line: color-mix(in srgb, var(--zc-text) 10%, var(--zc-frame));
+      }
+    }
+  }
+}
+
+/* ---- Surface roles ----
+   What differs between the Cards and Flat surface styles, named by what
+   it's for. Rules that stay the same in both use the palette directly. */
+:root {
+  /* The docked sidebar and the Library's rail */
+  --zc-dock: var(--zc-page);
+  --zc-dock-line: var(--zc-line);
+  /* Between the top toolbar and the page */
+  --zc-toolbar-line: var(--zc-line);
+  /* Selected tab, Essential and space */
+  --zc-selected: var(--zc-surface);
+  --zc-selected-essential: var(--zc-raised);
+  --zc-selected-line: var(--zc-line);
+  --zc-selected-space-line: var(--zc-line);
+  /* Address field in the sidebar and the space switcher's track */
+  --zc-field: var(--zc-frame);
+  --zc-field-hover: var(--zc-frame);
+  --zc-field-line: var(--zc-line);
+  --zc-field-line-hover: color-mix(in srgb, var(--zc-text) 25%, var(--zc-frame));
+  /* Essentials and Zen's other quiet boxes */
+  --zc-element: var(--zc-surface);
+  --zc-element-hover: var(--zc-raised);
+}
+
+@media -moz-pref("mod.zencard.surface", "flat") {
+  :root {
+    --zc-dock: transparent;
+    --zc-dock-line: transparent;
+    --zc-toolbar-line: transparent;
+    --zc-selected: var(--zc-page);
+    --zc-selected-essential: var(--zc-page);
+    --zc-selected-space-line: transparent;
+    --zc-field: color-mix(in srgb, var(--zc-text) 8%, transparent);
+    --zc-field-hover: color-mix(in srgb, var(--zc-text) 12%, transparent);
+    --zc-field-line: transparent;
+    --zc-field-line-hover: transparent;
+    --zc-element: var(--zc-field);
+    --zc-element-hover: var(--zc-field-hover);
+  }
+}
+
 /* ---- Feed the palette into Zen's own variables ---- */
 :root:not([zen-private-window="true"]) {
   --zen-primary-color: var(--zc-accent) !important;
@@ -143,8 +253,8 @@
   --zen-urlbar-background: var(--zc-surface) !important;
   --zen-dialog-background: var(--zc-page) !important;
   --zen-themed-toolbar-bg-transparent: var(--zc-frame) !important;
-  --zen-toolbar-element-bg: var(--zc-surface) !important;
-  --zen-toolbar-element-bg-hover: var(--zc-raised) !important;
+  --zen-toolbar-element-bg: var(--zc-element) !important;
+  --zen-toolbar-element-bg-hover: var(--zc-element-hover) !important;
   --toolbar-field-background-color: var(--zc-surface) !important;
   --zen-big-shadow: none !important;
 
@@ -281,6 +391,52 @@
   }
 }
 
+/* Soft window background (a checkbox, off by default). Only the window's
+   background changes; the cards and the page stay solid. A slight shift
+   of the frame's own color, or, where Zen can blur what's behind the
+   window (Windows 11's backdrop and macOS), the desktop through a tint of
+   it. On Linux Zen never asks for blur, so it keeps the gradient: the
+   desktop would show through sharp, behind the tabs in Flat. */
+@media -moz-pref("mod.zencard.softbackground") {
+  :root:not([zen-private-window="true"]) {
+    & #zen-main-app-wrapper {
+      background: linear-gradient(rgb(from var(--zc-frame) calc(r + 4) calc(g + 4) calc(b + 4)), rgb(from var(--zc-frame) calc(r - 4) calc(g - 4) calc(b - 4))) !important;
+    }
+
+    /* These layers paint the frame color over the wrapper */
+    & .zen-browser-generic-background {
+      --zen-main-browser-background: transparent !important;
+      --zen-main-browser-background-old: transparent !important;
+      --zen-main-browser-background-toolbar: transparent !important;
+      --zen-main-browser-background-toolbar-old: transparent !important;
+    }
+  }
+
+  @media ((-moz-windows-mica) or (-moz-platform: macos)) and (not (prefers-reduced-transparency: reduce)) {
+    :root:not([popup-window], [customizing]):not([zen-private-window="true"]) {
+      --zen-themed-toolbar-bg-transparent: transparent !important;
+      background: transparent !important;
+
+      & #zen-main-app-wrapper {
+        background: color-mix(in srgb, var(--zc-frame) var(--zc-soft-tint, 50%), transparent) !important;
+      }
+    }
+
+    /* In Flat the tabs sit on it, so the tint is stronger. The solid
+       selected fill looked like a dark patch there in dark mode, and the
+       window dots too dull. */
+    @media -moz-pref("mod.zencard.surface", "flat") {
+      :root:not([popup-window], [customizing]):not([zen-private-window="true"]) {
+        --zc-soft-tint: 72%;
+        --zc-selected: light-dark(var(--zc-page), color-mix(in srgb, var(--zc-text) 16%, transparent));
+        --zc-selected-line: light-dark(var(--zc-line), transparent);
+        --zc-window-dot: color-mix(in srgb, currentColor 30%, transparent);
+        --zc-window-dot-close: color-mix(in srgb, var(--zc-accent) 70%, transparent);
+      }
+    }
+  }
+}
+
 /* Light or dark controls to match the palette (not web pages) */
 :root:not([zen-private-window="true"]) {
   &,
@@ -315,7 +471,7 @@
   /* Sits inside the card's 1px border, so its corners are 1px tighter */
   & #zen-appcontent-navbar-wrapper {
     background: var(--zc-page) !important;
-    border-bottom: 1px solid var(--zc-line) !important;
+    border-bottom: 1px solid var(--zc-toolbar-line) !important;
     border-radius: calc(var(--zc-radius) - 1px) calc(var(--zc-radius) - 1px) 0 0 !important;
   }
 
@@ -345,6 +501,14 @@
     border: 1px solid var(--zc-line) !important;
     corner-shape: round !important;
     border-radius: var(--zc-radius) !important;
+  }
+}
+
+/* Flat: Zen shows empty tabs through a half-transparent layer, which set
+   the page area apart from the toolbar above it. The page color instead. */
+@media -moz-pref("mod.zencard.surface", "flat") {
+  :root:not([zen-private-window="true"]) #tabbrowser-tabpanels browser[type="content"] {
+    --zen-transparent-browser-background: var(--zc-page) !important;
   }
 }
 
@@ -415,6 +579,25 @@
   }
 }
 
+/* Picture-in-picture button (shown while a page plays a video, with
+   zen.urlbar.show-pip-button): a small square that fills on hover,
+   like the space header's menu button, matching the toggle on videos */
+:root:not([zen-private-window="true"]) #picture-in-picture-button {
+  & > .urlbar-icon {
+    width: 24px !important;
+    height: 24px !important;
+    padding: 4px !important;
+    border-radius: 6px !important;
+    corner-shape: round !important;
+    background-color: transparent !important;
+    transition: background-color 0.15s ease !important;
+  }
+
+  &:hover > .urlbar-icon {
+    background-color: var(--zc-surface) !important;
+  }
+}
+
 /* Sidebar-only layout: the address bar sits in the sidebar card as an
    inset field, darker than the card with the card's border, like the
    space switcher's track. Zen already shows only the domain here. The
@@ -422,15 +605,16 @@
    Toolbar, where card-tint.uc.js moves the toolbar into the sidebar. */
 :root:is([zen-single-toolbar="true"], [zc-customize-layout="single"]):not([zen-private-window="true"]) #urlbar:not([breakout-extend]) {
   & > .urlbar-background {
-    background-color: var(--zc-frame) !important;
-    box-shadow: inset 0 0 0 1px var(--zc-line) !important;
+    background-color: var(--zc-field) !important;
+    box-shadow: inset 0 0 0 1px var(--zc-field-line) !important;
     border-radius: 8px !important;
     corner-shape: round !important;
-    transition: box-shadow 0.2s ease !important;
+    transition: box-shadow 0.2s ease, background-color 0.2s ease !important;
   }
 
   &:is(:hover, [focused="true"]) > .urlbar-background {
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--zc-text) 25%, var(--zc-frame)) !important;
+    background-color: var(--zc-field-hover) !important;
+    box-shadow: inset 0 0 0 1px var(--zc-field-line-hover) !important;
   }
 
   & :is(#zen-site-data-icon-button, #zen-copy-url-button) {
@@ -576,25 +760,48 @@
   }
 }
 
-/* Collapsed sidebar, the space at the top: hovering it shows the space's
-   menu (⋯), and Zen filled both a wide pill behind the whole row and a
-   smaller square behind the ⋯. Only the square, like the buttons above. */
+/* Collapsed sidebar, the space at the top: Zen showed the space's icon
+   faded, and on hover swapped it for the ⋯ menu with a wide pill behind
+   the row and a smaller square behind the ⋯. Here the icon stays, in
+   full, in a square the size of the collapsed tabs that fills on
+   hover. Zen's menu button still covers the whole row, so a click
+   opens the space's menu as before; only its ⋯ goes. */
 :root:not([zen-sidebar-expanded="true"]):not([zen-private-window="true"]) .zen-current-workspace-indicator {
-  &::before {
-    background: transparent !important;
-  }
+  opacity: 1 !important;
+  min-height: 38px !important;
+  max-height: 38px !important;
 
-  & .zen-workspaces-actions > .toolbarbutton-icon {
-    width: 32px !important;
-    height: 32px !important;
-    padding: 8px !important;
-    margin: 0 !important;
+  &::before {
+    top: 0 !important;
+    height: 100% !important;
+    left: calc(50% - 19px) !important;
+    width: 38px !important;
     border-radius: 8px !important;
     corner-shape: round !important;
+    background: transparent !important;
+    transition: background-color 0.15s ease !important;
   }
 
-  &:is(:hover, [open="true"]) .zen-workspaces-actions > .toolbarbutton-icon {
-    background-color: var(--zc-surface) !important;
+  &:is(:hover, [open="true"])::before,
+  &:has(.zen-workspaces-actions[open="true"])::before {
+    background: var(--zc-surface) !important;
+  }
+
+  &:is([open="true"], :hover) .zen-current-workspace-indicator-icon {
+    display: flex !important;
+  }
+
+  & .zen-workspaces-actions {
+    --toolbarbutton-hover-background: transparent !important;
+    --toolbarbutton-active-background: transparent !important;
+
+    & .toolbarbutton-icon {
+      opacity: 0 !important;
+    }
+  }
+
+  & #zen-toolbar-background {
+    visibility: hidden !important;
   }
 }
 
@@ -648,7 +855,7 @@
         height: 12px !important;
         border-radius: 50% !important;
         corner-shape: round !important;
-        background-color: color-mix(in srgb, currentColor 22%, transparent) !important;
+        background-color: var(--zc-window-dot, color-mix(in srgb, currentColor 22%, transparent)) !important;
         transition: background-color 0.2s ease !important;
       }
 
@@ -659,7 +866,7 @@
 
     /* Close is a dimmed accent at rest and the full accent on hover */
     & .titlebar-close::before {
-      background-color: color-mix(in srgb, var(--zc-accent) 40%, transparent) !important;
+      background-color: var(--zc-window-dot-close, color-mix(in srgb, var(--zc-accent) 40%, transparent)) !important;
     }
 
     & .titlebar-close:hover::before {
@@ -891,6 +1098,15 @@
       }
     }
 
+    /* Flat's selected tab has the page color, and so does this card, so
+       what's selected on it takes the Cards colors (they're the same
+       there) */
+    & #navigator-toolbox:not([animate="true"]) {
+      --zc-selected: var(--zc-surface);
+      --zc-selected-essential: var(--zc-raised);
+      --zc-selected-line: var(--zc-line);
+    }
+
     /* Its top and bottom line up with the page card's: a gap from the
        window's edges. Zen sizes the toolbox from the window's height
        (from below the toolbar when that stays docked), half a gap past
@@ -971,6 +1187,19 @@
       }
     }
 
+    /* Turning compact mode on, Zen slides the docked sidebar out, then
+       sets an inline `transition: none` for a frame so the toolbox lands
+       hidden at once. The rules above are !important and beat that
+       inline style, so the sidebar popped back and faded out after it
+       had already slid away. Follow Zen's switch-off instead. */
+    & #navigator-toolbox:not([animate="true"])[style*="transition: none"] {
+      transition: none !important;
+
+      & #titlebar {
+        transition: none !important;
+      }
+    }
+
     /* While it's hidden, a short bar in the gap beside the page shows
        where to hover. Zen leaves the toolbox's last few pixels on
        screen as the hover zone; the bar sits in them. */
@@ -1003,13 +1232,72 @@
   }
 }
 
+/* Turning compact mode on: Zen marks the toolbox [animate] and slides
+   the docked sidebar out by its inline outer margin. Compact mode's
+   rules already apply by then, so the docked card lost its look, Zen's
+   panel showed in it out to the window's edges, and the padding
+   changed: the card and the space header jumped as the slide began. It
+   keeps the docked card here. Zen's slide also starts from a 0 margin
+   and ends a gap short, where the theme's card sits a gap in from the
+   edge and the page ends a gap from the window; a matching animation on
+   the offset and the inner margin takes up both. Zen only sets
+   [animate] when the sidebar floats in compact mode. */
+@keyframes zc-sidebar-slide {
+  from {
+    left: var(--zen-element-separation);
+    margin-inline-end: var(--zen-element-separation);
+  }
+
+  to {
+    left: 0;
+    margin-inline-end: calc(-1 * var(--zen-element-separation));
+  }
+}
+
+:root[zen-compact-mode="true"]:not([inDOMFullscreen="true"]):not([popup-window]):not([zen-private-window="true"]) #navigator-toolbox[animate="true"] {
+  margin-block: var(--zen-element-separation) !important;
+  background: var(--zc-dock) !important;
+  border: 1px solid var(--zc-dock-line) !important;
+  border-radius: var(--zc-radius) !important;
+  corner-shape: round !important;
+  padding: 0 0 var(--zen-toolbox-padding) !important;
+  /* Zen's slide: 0.1s, fast at first */
+  animation: zc-sidebar-slide 100ms cubic-bezier(0.2, 0, 0, 1) forwards !important;
+
+  &[zen-sidebar-expanded="true"] {
+    padding: var(--zen-toolbox-padding) !important;
+  }
+
+  & #zen-toolbar-background {
+    visibility: hidden !important;
+  }
+
+  /* On the right, Zen slides the right margin and the page is on the
+     left */
+  :root[zen-right-side="true"] & {
+    animation-name: zc-sidebar-slide-right !important;
+  }
+}
+
+@keyframes zc-sidebar-slide-right {
+  from {
+    left: calc(-1 * var(--zen-element-separation));
+    margin-inline-start: var(--zen-element-separation);
+  }
+
+  to {
+    left: 0;
+    margin-inline-start: calc(-1 * var(--zen-element-separation));
+  }
+}
+
 /* The sidebar stays docked (only the toolbar is hidden): the usual
    panel card. */
 @media not (-moz-pref("zen.view.compact.hide-tabbar") or -moz-pref("zen.view.use-single-toolbar")) {
   :root[zen-compact-mode="true"]:not([inDOMFullscreen="true"]):not([popup-window]):not([zen-private-window="true"]) #navigator-toolbox {
     margin: var(--zen-element-separation) !important;
-    background: var(--zc-page) !important;
-    border: 1px solid var(--zc-line) !important;
+    background: var(--zc-dock) !important;
+    border: 1px solid var(--zc-dock-line) !important;
     border-radius: var(--zc-radius) !important;
     corner-shape: round !important;
 
@@ -1098,18 +1386,18 @@
 /* ---- Tabs ---- */
 :root:not([zen-private-window="true"]) {
   & zen-workspace {
-    --tab-background-color-selected: var(--zc-surface) !important;
+    --tab-background-color-selected: var(--zc-selected) !important;
     --tab-box-shadow-selected: none !important;
     --tab-text-color-selected: var(--zc-text) !important;
   }
 
   & .tabbrowser-tab[zen-essential="true"] {
-    --tab-background-color-selected: var(--zc-raised) !important;
+    --tab-background-color-selected: var(--zc-selected-essential) !important;
   }
 
   & .tabbrowser-tab[zen-essential="true"] .tab-background {
-    --zen-essential-tab-selected-bg: var(--zc-raised) !important;
-    --zen-essential-tab-selected-bg-hover: var(--zc-raised) !important;
+    --zen-essential-tab-selected-bg: var(--zc-selected-essential) !important;
+    --zen-essential-tab-selected-bg-hover: var(--zc-selected-essential) !important;
   }
 }
 
@@ -1157,7 +1445,7 @@
    the same thin border as the card; the other styles build on or
    replace it. */
 :root:not([zen-private-window="true"]) .tabbrowser-tab[visuallyselected]:not([zen-essential]) > .tab-stack > .tab-background {
-  box-shadow: inset 0 0 0 1px var(--zc-line) !important;
+  box-shadow: inset 0 0 0 1px var(--zc-selected-line) !important;
 }
 
 /* Accent: like the current page in the settings list (Firefox's
@@ -1309,8 +1597,8 @@
    Compact mode section). */
 :root:not([zen-compact-mode="true"]):not([inDOMFullscreen="true"]):not([popup-window]):not([zen-private-window="true"]) #navigator-toolbox {
   margin: var(--zen-element-separation) !important;
-  background: var(--zc-page) !important;
-  border: 1px solid var(--zc-line) !important;
+  background: var(--zc-dock) !important;
+  border: 1px solid var(--zc-dock-line) !important;
   border-radius: var(--zc-radius) !important;
   corner-shape: round !important;
 
@@ -1322,7 +1610,58 @@
 
 /* Header: the space name as a small muted label. The space's icon (or
    the chevron that folds pinned tabs) only shows on hover, or while
-   pinned tabs are folded, so that control keeps working. */
+   pinned tabs are folded, so that control keeps working. The row is a
+   tab's height (Zen's is 44px), and on hover or while its menu is open
+   it takes the selected tab's fill and corners, lined up with the tabs
+   (Zen drew a taller, wider block). The ⋯ is a small square button
+   with its own fill, like the sidebar's other buttons. */
+:root[zen-sidebar-expanded="true"]:not([zen-unsynced-window]):not([zen-private-window="true"]) .zen-current-workspace-indicator {
+  min-height: 36px !important;
+  max-height: 36px !important;
+  padding-block: 0 !important;
+
+  &::before {
+    top: 0 !important;
+    height: 100% !important;
+    left: var(--zen-toolbox-padding) !important;
+    width: calc(100% - 2 * var(--zen-toolbox-padding)) !important;
+    background: transparent !important;
+    border-radius: 8px !important;
+    corner-shape: round !important;
+    transition: background-color 0.15s ease !important;
+  }
+
+  &:is(:hover, [open="true"])::before,
+  &:has(.zen-workspaces-actions[open="true"])::before {
+    background: var(--zc-surface) !important;
+  }
+
+  /* The fill is an absolutely placed layer, which paints over the name
+     and the ⋯ unless they're placed too (Zen's fill was see-through, so
+     they showed through it) */
+  & :is(.zen-current-workspace-indicator-name, .zen-workspaces-actions) {
+    position: relative !important;
+  }
+
+  & .zen-workspaces-actions {
+    --toolbarbutton-hover-background: var(--zc-raised) !important;
+    --toolbarbutton-active-background: var(--zc-raised) !important;
+    --toolbarbutton-icon-fill: var(--zc-muted) !important;
+
+    & .toolbarbutton-icon {
+      width: 24px !important;
+      height: 24px !important;
+      padding: 4px !important;
+      border-radius: 6px !important;
+      corner-shape: round !important;
+    }
+
+    &:is(:hover, [open="true"]) {
+      --toolbarbutton-icon-fill: var(--zc-text) !important;
+    }
+  }
+}
+
 :root[zen-sidebar-expanded="true"]:not([zen-private-window="true"]) {
   & .zen-current-workspace-indicator-name {
     font-size: 11px !important;
@@ -1357,7 +1696,7 @@
   padding: 2px !important;
   gap: 2px !important;
   border-radius: 8px !important;
-  background: var(--zc-frame) !important;
+  background: var(--zc-field) !important;
 
   & toolbarbutton {
     width: 28px !important;
@@ -1374,8 +1713,8 @@
   }
 
   & toolbarbutton[active="true"] {
-    background: var(--zc-surface) !important;
-    box-shadow: inset 0 0 0 1px var(--zc-line) !important;
+    background: var(--zc-selected) !important;
+    box-shadow: inset 0 0 0 1px var(--zc-selected-space-line) !important;
   }
 }
 
@@ -1414,8 +1753,8 @@
     height: auto !important;
     margin: var(--zen-element-separation) !important;
     margin-inline-end: 0 !important;
-    background: var(--zc-page) !important;
-    border: 1px solid var(--zc-line) !important;
+    background: var(--zc-dock) !important;
+    border: 1px solid var(--zc-dock-line) !important;
     border-radius: var(--zc-radius) !important;
     corner-shape: round !important;
     box-shadow: none !important;
@@ -2137,5 +2476,125 @@ slot[part="content"]:only-child {
 @media -moz-pref("mod.zencard.font", "mono") {
   :root {
     font-family: "Cascadia Mono", Consolas, ui-monospace, monospace !important;
+  }
+}
+
+/* ---- Picture-in-picture player ----
+   Its own window (player.xhtml), which Sine styles like the others.
+   Firefox draws white boxes for the top buttons and a black gradient
+   under white controls. Here the top buttons are small theme cards with
+   muted icons (close turns to the accent on hover), and the timeline
+   and buttons sit on one card floating over the bottom of the video:
+   the gradient element (it already fades in and out with the controls)
+   becomes that card. The timeline shows progress in the accent, play
+   has a fill, and the speed and subtitle panels take the card colors.
+   The video itself stays on black. A player opened from a private
+   window can't be told apart, so it gets this look too. */
+@-moz-document url("chrome://global/content/pictureinpicture/player.xhtml") {
+  :root {
+    --player-control-icon-fill: var(--zc-muted) !important;
+    --close-btn-fill-color: var(--zc-muted) !important;
+    --zc-pip-card: color-mix(in srgb, var(--zc-frame) 92%, transparent);
+  }
+
+  /* Top: back to the tab, minimize and close */
+  :is(#unpip, #minimize, #close) {
+    background-color: var(--zc-pip-card) !important;
+    box-shadow: inset 0 0 0 1px var(--zc-line) !important;
+    border-radius: 8px !important;
+    corner-shape: round !important;
+    transition: opacity 160ms linear, fill 0.15s ease !important;
+
+    &:is(:hover, :focus-visible) {
+      background-color: var(--zc-frame) !important;
+      fill: var(--zc-text) !important;
+    }
+  }
+
+  #close:is(:hover, :focus-visible) {
+    fill: var(--zc-accent) !important;
+  }
+
+  /* The card behind the bottom controls, a little larger than them */
+  #controls-bottom-gradient {
+    background: var(--zc-pip-card) !important;
+    box-shadow: inset 0 0 0 1px var(--zc-line) !important;
+    border-radius: 10px !important;
+    corner-shape: round !important;
+    margin: 0 !important;
+    width: auto !important;
+    left: 4px !important;
+    right: 4px !important;
+    bottom: calc(var(--controls-bottom-distance) - 9px) !important;
+    height: calc(var(--controls-bottom-upper-height) + var(--player-control-item-height) + 18px) !important;
+  }
+
+  /* Firefox shows the gradient at 80% */
+  :is(#controls[keying], #controls[showing]) #controls-bottom-gradient,
+  #controls-bottom-gradient:hover {
+    opacity: 1 !important;
+  }
+
+  /* Buttons on the card: muted icons, a soft square fill on hover, and
+     a standing fill behind play */
+  #controls-bottom .control-button {
+    border-radius: 6px !important;
+    corner-shape: round !important;
+
+    &:hover:enabled {
+      background-color: var(--zc-surface) !important;
+      fill: var(--zc-text) !important;
+    }
+  }
+
+  #playpause {
+    background-color: var(--zc-surface) !important;
+    fill: var(--zc-text) !important;
+
+    &:hover:enabled {
+      background-color: var(--zc-raised) !important;
+    }
+  }
+
+  #timestamp {
+    color: var(--zc-muted) !important;
+  }
+
+  /* Timeline and volume: a line-colored track, the accent for what's
+     played, and a plain round thumb */
+  :is(#scrubber, #audio-scrubber, #playback-rate-slider) {
+    &::-moz-range-track {
+      background-color: var(--zc-line) !important;
+    }
+
+    &::-moz-range-progress {
+      background-color: var(--zc-accent) !important;
+    }
+
+    &::-moz-range-thumb {
+      width: 10px !important;
+      height: 10px !important;
+      border: none !important;
+      border-radius: 50% !important;
+      background-color: var(--zc-text) !important;
+    }
+  }
+
+  /* Playback speed and subtitle panels */
+  .panel {
+    --settings-panel-text-color: var(--zc-text) !important;
+    --settings-panel-background-color: var(--zc-page) !important;
+    --panel-separator-color: var(--zc-line) !important;
+  }
+
+  .panel-controls-box {
+    box-shadow: inset 0 0 0 1px var(--zc-line) !important;
+    border-radius: 10px !important;
+    corner-shape: round !important;
+  }
+
+  .playback-rate-preset {
+    border-radius: 6px !important;
+    corner-shape: round !important;
   }
 }

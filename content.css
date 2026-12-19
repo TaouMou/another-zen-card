@@ -88,6 +88,53 @@
     }
   }
 
+  /* ---- Flat surface style ----
+     Same values as chrome.css, so these pages match the toolbar above
+     them. */
+  @media -moz-pref("mod.zencard.surface", "flat") {
+    :root {
+      --zc-frame: #1b1a19;
+      --zc-page: color-mix(in srgb, var(--zc-text) 9%, var(--zc-frame));
+      --zc-surface: color-mix(in srgb, var(--zc-text) 14%, var(--zc-frame));
+      --zc-raised: color-mix(in srgb, var(--zc-text) 18%, var(--zc-frame));
+      --zc-line: color-mix(in srgb, var(--zc-text) 18%, var(--zc-frame));
+    }
+
+    @media -moz-pref("mod.zencard.palette", "ink") {
+      :root {
+        --zc-frame: #101010;
+      }
+    }
+
+    @media -moz-pref("mod.zencard.palette", "slate") {
+      :root {
+        --zc-frame: #101317;
+      }
+    }
+
+    @media -moz-pref("mod.zencard.mode", "light") or ((not -moz-pref("mod.zencard.mode", "dark")) and (-moz-pref("zen.view.window.scheme", 1) or (-moz-pref("zen.view.window.scheme", 2) and (not (-moz-system-dark-theme))))) {
+      :root {
+        --zc-frame: #e9e5da;
+        --zc-page: color-mix(in srgb, white 92%, var(--zc-frame));
+        --zc-surface: color-mix(in srgb, white 45%, var(--zc-frame));
+        --zc-raised: color-mix(in srgb, white 70%, var(--zc-frame));
+        --zc-line: color-mix(in srgb, var(--zc-text) 10%, var(--zc-frame));
+      }
+
+      @media -moz-pref("mod.zencard.palette", "ink") {
+        :root {
+          --zc-frame: #e4e4e4;
+        }
+      }
+
+      @media -moz-pref("mod.zencard.palette", "slate") {
+        :root {
+          --zc-frame: #dde2e8;
+        }
+      }
+    }
+  }
+
   /* ---- Feed the palette into Zen's and Firefox's page variables ---- */
   :root {
     color-scheme: var(--zc-scheme) !important;
@@ -827,4 +874,118 @@
     border-radius: 8px !important;
     corner-shape: round !important;
   }
+}
+
+/* ---- Picture-in-picture toggle on videos ----
+   Firefox's video controls (a shadow tree in every page, styled by
+   pipToggle.css) put a dark box with the picture-in-picture icon on
+   hovered videos, and the first time a cyan-outlined panel that explains
+   it. Here it's a small card in the theme's frame color with its line
+   border and 8px corners, the icon muted until hovered; on hover the
+   card widens to show its label. This user sheet reaches inside the
+   video controls, but it isn't limited to the settings pages above, so
+   everything here keys on the toggle's own classes. The palette follows
+   the same prefs as above (Custom falls back to Warm graphite). Private
+   windows can't be told apart from a page. */
+.pip-wrapper {
+  --zc-frame: #1f1e1d;
+  --zc-text: #e8e6dc;
+  --zc-line: color-mix(in srgb, var(--zc-text) 13%, var(--zc-frame));
+  --zc-muted: color-mix(in srgb, var(--zc-text) 62%, var(--zc-frame));
+  --pip-highlight-style: solid var(--zc-line) !important;
+  --pip-highlight-width: 1px !important;
+  --pip-border-radius-toggle: 8px !important;
+  color: var(--zc-text) !important;
+}
+
+@media -moz-pref("mod.zencard.palette", "ink") {
+  .pip-wrapper {
+    --zc-frame: #141414;
+    --zc-text: #e6e6e6;
+  }
+}
+
+@media -moz-pref("mod.zencard.palette", "slate") {
+  .pip-wrapper {
+    --zc-frame: #14171b;
+    --zc-text: #e3e7ec;
+  }
+}
+
+@media -moz-pref("mod.zencard.mode", "light") or ((not -moz-pref("mod.zencard.mode", "dark")) and (-moz-pref("zen.view.window.scheme", 1) or (-moz-pref("zen.view.window.scheme", 2) and (not (-moz-system-dark-theme))))) {
+  .pip-wrapper {
+    --zc-frame: #efede6;
+    --zc-text: #1f1e1d;
+  }
+
+  @media -moz-pref("mod.zencard.palette", "ink") {
+    .pip-wrapper {
+      --zc-frame: #ececec;
+      --zc-text: #1a1a1a;
+    }
+  }
+
+  @media -moz-pref("mod.zencard.palette", "slate") {
+    .pip-wrapper {
+      --zc-frame: #e7ebef;
+      --zc-text: #15181c;
+    }
+  }
+}
+
+/* The card: the small box, the wide one with the label, and the
+   first-time explanation under it */
+.pip-wrapper:not(.experiment) > :is(.pip-small, .pip-expanded, .pip-expanded > .pip-explainer) {
+  background-color: color-mix(in srgb, var(--zc-frame) 94%, transparent) !important;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.3) !important;
+  corner-shape: round !important;
+}
+
+.pip-wrapper:not(.experiment) > :is(.pip-small, .pip-expanded) {
+  border: 1px solid var(--zc-line) !important;
+  border-radius: 8px !important;
+}
+
+.pip-wrapper:not(.experiment).hovering > .pip-expanded {
+  box-shadow: none !important;
+}
+
+.pip-wrapper:not(.experiment) > .pip-expanded > .pip-explainer {
+  color: var(--zc-muted) !important;
+}
+
+/* The icon is muted until the toggle is hovered or focused */
+.pip-wrapper .pip-icon {
+  color: var(--zc-muted) !important;
+  transition: color 0.15s ease !important;
+}
+
+.pip-wrapper:is(.hovering, :focus-visible) .pip-icon {
+  color: var(--zc-text) !important;
+}
+
+/* Once used, Firefox shows only the small box. On hover the wide card
+   with the label grows out of it (Firefox's own widening, from a third
+   of its width); too-small videos keep the box alone. The wide card
+   doesn't take the mouse, so the hover stays on the box. */
+.pip-wrapper[has-used]:not([small-video], .experiment) > .pip-expanded {
+  display: flex !important;
+  opacity: 0 !important;
+  scale: 0.33 1 !important;
+  pointer-events: none !important;
+}
+
+.pip-wrapper[has-used]:not([small-video], .experiment).hovering > .pip-expanded {
+  opacity: 1 !important;
+  scale: 1 !important;
+}
+
+.pip-wrapper[has-used]:not([small-video], .experiment) > .pip-expanded > .pip-explainer {
+  display: none !important;
+}
+
+/* With the toggle on the right, the wide card has its own icon; the
+   box's would sit on top of it */
+.pip-wrapper[has-used][position="right"]:not([small-video], .experiment).hovering > .pip-icon {
+  opacity: 0 !important;
 }
