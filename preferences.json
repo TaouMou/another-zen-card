@@ -106,7 +106,13 @@
   },
   {
     "property": "mod.zencard.softbackground",
-    "label": "Soft window background (shows the desktop on Windows 11 and macOS; on Linux only with Cards and zen.widget.linux.transparency on; otherwise a subtle gradient)",
+    "label": "Soft window background (shows the desktop on Windows 11 and macOS; on Linux it needs zen.widget.linux.transparency; otherwise a subtle gradient)",
+    "type": "checkbox",
+    "defaultValue": false
+  },
+  {
+    "property": "mod.zencard.desktopblur",
+    "label": "Linux: my desktop blurs Zen's window (lets the Flat style show the desktop too, with the soft window background on)",
     "type": "checkbox",
     "defaultValue": false
   },

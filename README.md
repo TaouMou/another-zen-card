@@ -4,7 +4,7 @@ A solid theme for [Zen Browser](https://zen-browser.app).
 
 - **Fixed palettes** instead of the workspace gradient: no transparency, blur, grain or gradients unless you turn on the soft window background
 - **Two surface styles**: Cards outlines the sidebar and the page; Flat puts the sidebar straight on the window, so the page is the one bright surface
-- **Soft window background** (optional): the desktop shows behind the cards, blurred on Windows 11 and macOS. On Linux this needs Cards and `zen.widget.linux.transparency` set to `true` in `about:config` (then restart Zen), and it only blurs if your desktop forces it. Everywhere else you get a subtle gradient. The cards and the page stay solid
+- **Soft window background** (optional): the blurred desktop shows through on Windows 11 and macOS, in the gaps around the cards, or behind the whole sidebar in Flat. On Linux it needs a little setup (below). Everywhere else you get a subtle gradient. The cards and the page stay solid
 - **One card**: the top toolbar and the page share one outlined card
 - **Panel sidebar**: the sidebar is its own outlined card beside the page, with a quiet space label, a segmented space switcher and plain line icons in the footer
 - **Centered address bar**: just the domain in the middle of the toolbar, with no box until you hover or type (the domain-only part uses the script). A boxed version and Zen's full-width bar are also available
@@ -38,6 +38,8 @@ Each palette has a dark and a light version. By default the theme follows Zen's 
 
 In the Flat surface style, the built-in palettes use a slightly deeper background, so the page stands out without outlines around the sidebar.
 
+To show the desktop on Linux, set `zen.widget.linux.transparency` to `true` in `about:config`, restart Zen and turn on the soft window background. Zen doesn't ask for blur on Linux, so the desktop looks sharp unless something else blurs it, such as a KWin add-on with force blur. If yours does, turn on "My desktop blurs Zen's window" and Flat's sidebar shows the desktop too; without it, Flat keeps the gradient.
+
 The theme replaces the colors from Zen's theme picker, so changes made there won't show while it's on.
 
 ## Settings
@@ -50,6 +52,7 @@ The theme replaces the colors from Zen's theme picker, so changes made there won
 | Custom palette is light (Custom ignores Mode) | Off |
 | Surface style | Cards |
 | Soft window background | Off |
+| My desktop blurs Zen's window (Linux) | Off |
 | Active tab style | Soft fill |
 | Address bar style | Centered, no background (domain only) |
 | Interface font | System |

@@ -14,6 +14,7 @@ one bright surface and almost nothing has an outline.
 |---|---|---|
 | Surface style: Cards / Flat | `mod.zencard.surface` (`cards`, `flat`) | Cards |
 | Soft window background | `mod.zencard.softbackground` | Off |
+| My desktop blurs Zen's window (Linux) | `mod.zencard.desktopblur` | Off |
 
 With both at their defaults, nothing changes from before.
 
@@ -35,11 +36,14 @@ With both at their defaults, nothing changes from before.
 Works with both styles and only changes the window's background; cards and the
 page stay solid.
 
-- Windows 11 and macOS: the blurred desktop through a tint of the frame color,
-  50% in Cards and 72% in Flat, where the tabs sit on it. In dark Flat the
-  selected tab is a see-through light fill without a border, and the window
-  dots are stronger.
-- Linux, Cards only, with `zen.widget.linux.transparency` on: the desktop through
+- Windows 11 and macOS: the blurred desktop through a tint. Cards uses 50% of the
+  frame color. Flat uses 45%, white in light mode and the frame color in dark, so
+  the desktop colors the whole sidebar (revised the same day: 72% of the frame
+  color hid it). In Flat the selected tab and the fields are see-through fills
+  and the window dots are stronger.
+- Linux, Flat, with `zen.widget.linux.transparency` and the "my desktop blurs
+  Zen's window" setting on: the same, plus a soft 1px rim around the window.
+- Linux, Cards, with `zen.widget.linux.transparency` on: the desktop through
   the same 50% tint, not blurred. Nothing sits on the background in Cards, so it
   stays readable.
 - Elsewhere, and with reduced transparency: a vertical gradient of the frame
