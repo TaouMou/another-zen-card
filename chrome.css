@@ -395,8 +395,10 @@
    background changes; the cards and the page stay solid. A slight shift
    of the frame's own color, or, where Zen can blur what's behind the
    window (Windows 11's backdrop and macOS), the desktop through a tint of
-   it. On Linux Zen never asks for blur, so it keeps the gradient: the
-   desktop would show through sharp, behind the tabs in Flat. */
+   it. On Linux Zen never asks for blur, so the desktop shows through
+   sharp, and only once Zen's own transparency pref is on. That's fine in
+   the gaps between the Cards, but not behind Flat's tabs, so Flat keeps
+   the gradient there. */
 @media -moz-pref("mod.zencard.softbackground") {
   :root:not([zen-private-window="true"]) {
     & #zen-main-app-wrapper {
@@ -412,13 +414,19 @@
     }
   }
 
-  @media ((-moz-windows-mica) or (-moz-platform: macos)) and (not (prefers-reduced-transparency: reduce)) {
+  @media ((-moz-windows-mica) or (-moz-platform: macos) or ((-moz-platform: linux) and -moz-pref("zen.widget.linux.transparency") and (not -moz-pref("mod.zencard.surface", "flat")))) and (not (prefers-reduced-transparency: reduce)) {
     :root:not([popup-window], [customizing]):not([zen-private-window="true"]) {
       --zen-themed-toolbar-bg-transparent: transparent !important;
       background: transparent !important;
 
       & #zen-main-app-wrapper {
         background: color-mix(in srgb, var(--zc-frame) var(--zc-soft-tint, 50%), transparent) !important;
+      }
+
+      /* Zen shows empty tabs through a half-transparent layer, and in the
+         sidebar-only layout nothing solid is behind it */
+      & #tabbrowser-tabpanels browser[type="content"] {
+        --zen-transparent-browser-background: var(--zc-page) !important;
       }
     }
 

@@ -22,7 +22,7 @@ A solid theme for Zen Browser (see-through only with the optional soft window ba
 
 - `mod.zencard.surface` is `cards` (default) or `flat`. What differs is in the "Surface roles" variables (`--zc-dock`, `--zc-selected`, `--zc-field`, `--zc-toolbar-line`...); use those in rules for the docked sidebar, selected items and quiet fields, and the palette directly for anything that looks the same in both. Flat's palette values are in both `chrome.css` and `content.css`.
 - Floating cards (compact mode) are the page color in both styles, so Flat's page-colored selection is switched back to the Cards colors on the floating `#navigator-toolbox`.
-- `mod.zencard.softbackground` only changes the window's background; cards stay solid. It shows the desktop only where Zen can blur it (`-moz-windows-mica`, macOS). Zen 1.27.1b has no KWin blur protocol, so Linux gets a gradient of the frame color.
+- `mod.zencard.softbackground` only changes the window's background; cards stay solid. It shows the desktop where Zen can blur it (`-moz-windows-mica`, macOS). Zen 1.27.1b has no KWin blur protocol, so on Linux the desktop shows through sharp: only Cards does it, and only with `zen.widget.linux.transparency` on (Zen makes the window see-through under that pref). Everything else gets a gradient of the frame color.
 
 ## Zen structure the theme relies on
 

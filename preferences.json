@@ -106,7 +106,7 @@
   },
   {
     "property": "mod.zencard.softbackground",
-    "label": "Soft window background (blurred desktop on Windows 11 and macOS, a subtle gradient elsewhere)",
+    "label": "Soft window background (shows the desktop on Windows 11 and macOS; on Linux only with Cards and zen.widget.linux.transparency on; otherwise a subtle gradient)",
     "type": "checkbox",
     "defaultValue": false
   },

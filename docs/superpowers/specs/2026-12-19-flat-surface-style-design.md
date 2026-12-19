@@ -39,10 +39,13 @@ page stay solid.
   50% in Cards and 72% in Flat, where the tabs sit on it. In dark Flat the
   selected tab is a see-through light fill without a border, and the window
   dots are stronger.
+- Linux, Cards only, with `zen.widget.linux.transparency` on: the desktop through
+  the same 50% tint, not blurred. Nothing sits on the background in Cards, so it
+  stays readable.
 - Elsewhere, and with reduced transparency: a vertical gradient of the frame
   color, 4 levels lighter at the top and 4 darker at the bottom. Zen 1.27.1b
-  has no KWin blur protocol, and the desktop showing through sharp was
-  rejected.
+  has no KWin blur protocol, and the desktop showing through sharp behind
+  Flat's tabs was rejected.
 
 ## Not included
 
