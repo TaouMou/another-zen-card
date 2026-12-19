@@ -141,7 +141,6 @@
   /* Selected tab, Essential and space */
   --zc-selected: var(--zc-surface);
   --zc-selected-essential: var(--zc-raised);
-  --zc-selected-line: var(--zc-line);
   --zc-selected-space-line: var(--zc-line);
   /* Address field in the sidebar and the space switcher's track */
   --zc-field: var(--zc-frame);
@@ -1041,7 +1040,6 @@
     & #navigator-toolbox:not([animate="true"]) {
       --zc-selected: var(--zc-surface);
       --zc-selected-essential: var(--zc-raised);
-      --zc-selected-line: var(--zc-line);
     }
 
     /* Its top and bottom line up with the page card's: a gap from the
@@ -1378,139 +1376,94 @@
 }
 
 /* ---- Active tab style ----
-   "Soft fill" (the default) is the selected-tab color set above plus
-   the same thin border as the card; the other styles build on or
-   replace it. */
-:root:not([zen-private-window="true"]) .tabbrowser-tab[visuallyselected]:not([zen-essential]) > .tab-stack > .tab-background {
-  box-shadow: inset 0 0 0 1px var(--zc-selected-line) !important;
-}
+   All styles share the shape of the current page in the settings list
+   (Firefox's moz-page-nav-button): 8px corners, 12px padding and gap, a
+   thin border and a semibold title. They only differ in the variables
+   below, whose fills are see-through so the tab works on a card as well
+   as on the blurred desktop. Mist (saved as "fill") is the default, and
+   any value without a rule here, like the removed styles, gets it. */
+:root:not([zen-private-window="true"]) {
+  & .tabbrowser-tab {
+    --zc-tab-fill: color-mix(in srgb, var(--zc-text) 10%, transparent);
+    --zc-tab-line: color-mix(in srgb, var(--zc-text) 14%, transparent);
+    --zc-tab-text: var(--zc-text);
+  }
 
-/* Accent: like the current page in the settings list (Firefox's
-   moz-page-nav-button): 8px corners, 12px padding and gap, and the main
-   buttons' look: a light accent tint, a soft accent border, title and
-   icon in the accent. Line icons (settings, new tab...) take the accent;
-   site favicons keep their own colors. */
-@media -moz-pref("mod.zencard.tabstyle", "accent") {
-  :root:not([zen-private-window="true"]) {
-    & .tabbrowser-tab:not([zen-essential]) > .tab-stack > .tab-background {
-      border-radius: 8px !important;
-      corner-shape: round !important;
-    }
+  & .tabbrowser-tab:not([zen-essential]) > .tab-stack > .tab-background {
+    border-radius: 8px !important;
+    corner-shape: round !important;
+  }
 
-    /* Spacing only in the expanded sidebar; collapsed tabs stay centered.
-       The background sits 2px inside the tab, hence 14px. */
-    & #navigator-toolbox[zen-sidebar-expanded="true"] #tabbrowser-tabs {
-      --tab-padding-inline: 14px !important;
+  /* Spacing only in the expanded sidebar; collapsed tabs stay centered.
+     The background sits 2px inside the tab, hence 14px. */
+  & #navigator-toolbox[zen-sidebar-expanded="true"] #tabbrowser-tabs {
+    --tab-padding-inline: 14px !important;
 
-      & .tabbrowser-tab:not([zen-essential]) {
-        & > .tab-stack > .tab-content {
-          padding-inline: var(--tab-padding-inline) 10px !important;
-        }
-
-        & :is(.tab-throbber, .tab-icon-pending, .tab-icon-image, .tab-sharing-icon-overlay, .tab-icon-overlay) {
-          margin-inline: 0 12px !important;
-        }
-
-        &[zen-pinned-changed="true"] > .tab-stack > .tab-content > .tab-icon-stack {
-          left: var(--tab-padding-inline) !important;
-        }
-      }
-    }
-
-    & .tabbrowser-tab[visuallyselected]:not([zen-essential]) {
-      & > .tab-stack > .tab-background {
-        background: var(--zc-tint) !important;
-        box-shadow: inset 0 0 0 1px var(--zc-tint-line) !important;
-      }
-
+    & .tabbrowser-tab:not([zen-essential]) {
       & > .tab-stack > .tab-content {
-        color: var(--zc-tint-text) !important;
+        padding-inline: var(--tab-padding-inline) 10px !important;
       }
 
-      & .tab-label {
-        color: var(--zc-tint-text) !important;
-        font-weight: 600 !important;
+      & :is(.tab-throbber, .tab-icon-pending, .tab-icon-image, .tab-sharing-icon-overlay, .tab-icon-overlay) {
+        margin-inline: 0 12px !important;
       }
 
-      & .tab-icon-image {
-        fill: var(--zc-tint-text) !important;
-        fill-opacity: 1 !important;
-      }
-
-      & :is(.tab-close-button, .tab-reset-button, .tab-audio-button) {
-        color: var(--zc-muted) !important;
-        fill: var(--zc-muted) !important;
+      &[zen-pinned-changed="true"] > .tab-stack > .tab-content > .tab-icon-stack {
+        left: var(--tab-padding-inline) !important;
       }
     }
   }
-}
 
-@media -moz-pref("mod.zencard.tabstyle", "outline") {
-  :root:not([zen-private-window="true"]) .tabbrowser-tab[visuallyselected]:not([zen-essential]) > .tab-stack > .tab-background {
-    background: transparent !important;
-  }
-}
-
-@media -moz-pref("mod.zencard.tabstyle", "tint") {
-  :root:not([zen-private-window="true"]) .tabbrowser-tab[visuallyselected]:not([zen-essential]) > .tab-stack > .tab-background {
-    background: color-mix(in srgb, var(--zc-accent) 18%, var(--zc-frame)) !important;
-    box-shadow: none !important;
-  }
-}
-
-@media -moz-pref("mod.zencard.tabstyle", "inverted") {
-  :root:not([zen-private-window="true"]) .tabbrowser-tab[visuallyselected]:not([zen-essential]) {
+  /* Line icons (settings, new tab...) take the title's color; site
+     favicons keep their own colors */
+  & .tabbrowser-tab[visuallyselected]:not([zen-essential]) {
     & > .tab-stack > .tab-background {
-      background: var(--zc-text) !important;
-      box-shadow: none !important;
+      background: var(--zc-tab-fill) !important;
+      box-shadow: inset 0 0 0 1px var(--zc-tab-line) !important;
     }
 
-    & .tab-content {
-      color: var(--zc-frame) !important;
-    }
-  }
-}
-
-@media -moz-pref("mod.zencard.tabstyle", "text") {
-  :root:not([zen-private-window="true"]) {
-    & .tabbrowser-tab[visuallyselected]:not([zen-essential]) {
-      & > .tab-stack > .tab-background {
-        background: transparent !important;
-        box-shadow: none !important;
-      }
-
-      & .tab-label {
-        font-weight: 600 !important;
-      }
+    & > .tab-stack > .tab-content {
+      color: var(--zc-tab-text) !important;
     }
 
-    & .tabbrowser-tab:not([visuallyselected]):not([zen-essential]) .tab-label {
+    & .tab-label {
+      color: var(--zc-tab-text) !important;
+      font-weight: 600 !important;
+    }
+
+    & .tab-icon-image {
+      fill: var(--zc-tab-text) !important;
+      fill-opacity: 1 !important;
+    }
+
+    & :is(.tab-close-button, .tab-reset-button, .tab-audio-button) {
       color: var(--zc-muted) !important;
+      fill: var(--zc-muted) !important;
     }
   }
 }
 
-@media -moz-pref("mod.zencard.tabstyle", "dot") {
-  :root:not([zen-private-window="true"]) .tabbrowser-tab[visuallyselected]:not([zen-essential]) {
-    & > .tab-stack > .tab-background {
-      position: relative !important;
-    }
+/* Aura (saved as "accent"): the settings list's own colors */
+@media -moz-pref("mod.zencard.tabstyle", "accent") {
+  :root:not([zen-private-window="true"]) .tabbrowser-tab {
+    --zc-tab-fill: var(--zc-tint);
+    --zc-tab-line: var(--zc-tint-line);
+    --zc-tab-text: var(--zc-tint-text);
+  }
+}
 
-    & > .tab-stack > .tab-background::after {
-      content: "" !important;
-      position: absolute !important;
-      inset-inline-end: 12px !important;
-      top: calc(50% - 3px) !important;
-      width: 6px !important;
-      height: 6px !important;
-      border-radius: 50% !important;
-      background: var(--zc-accent) !important;
-    }
+/* Frost: a brighter, frosted fill, close to white in light mode */
+@media -moz-pref("mod.zencard.tabstyle", "frost") {
+  :root:not([zen-private-window="true"]) .tabbrowser-tab {
+    --zc-tab-fill: light-dark(rgb(255 255 255 / 65%), rgb(255 255 255 / 18%));
+    --zc-tab-line: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 22%));
+  }
+}
 
-    /* The close button takes that spot on hover */
-    &:hover > .tab-stack > .tab-background::after {
-      opacity: 0 !important;
-    }
+/* Ribbon: Mist with a small accent bar at the left edge */
+@media -moz-pref("mod.zencard.tabstyle", "ribbon") {
+  :root:not([zen-private-window="true"]) .tabbrowser-tab {
+    --zc-tab-fill: linear-gradient(var(--zc-accent), var(--zc-accent)) 3px 50% / 3px 16px no-repeat, color-mix(in srgb, var(--zc-text) 10%, transparent);
   }
 }
 

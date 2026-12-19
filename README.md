@@ -11,7 +11,7 @@ A solid theme for [Zen Browser](https://zen-browser.app).
 - **Window buttons in the sidebar**: minimize, maximize and close become three small dots at the start of the sidebar's top row, or stacked at the top of a collapsed sidebar (Windows and Linux, sidebar on the left; uses the script)
 - **Customize Toolbar in your layout**: in the sidebar-only layout, Customize shows the toolbar where Zen puts it, in the sidebar; with the sidebar collapsed, the sidebar stays narrow (the script)
 - **Compact mode**: whatever Zen hides (the sidebar, the toolbar or both) comes back as a floating card lined up with the page card, fading in with a short slide; a faint mark at the window's edge shows where the hidden sidebar is, and the address bar no longer takes focus at startup (the script)
-- **Six active tab styles**: soft fill with a thin border, outline, accent tint, inverted, text only, accent dot
+- **Four active tab styles**, all see-through so they suit the soft window background: Mist (soft gray), Aura (accent tint, like the settings list), Frost (bright and frosted), Ribbon (Mist with a small accent bar)
 - **Ghost tabs**: tabs that aren't loaded yet are faded and grey
 - Optional serif or mono interface font
 - **Settings pages** (about:preferences, about:addons, about:config...) use the same palette. The Custom palette falls back to Warm graphite there
@@ -50,7 +50,7 @@ The theme replaces the colors from Zen's theme picker, so changes made there won
 | Custom palette is light (Custom ignores Mode) | Off |
 | Surface style | Cards |
 | Soft window background | Off |
-| Active tab style | Soft fill |
+| Active tab style | Mist |
 | Address bar style | Centered, no background (domain only) |
 | Interface font | System |
 | Don't fade tabs that aren't loaded yet | Off |

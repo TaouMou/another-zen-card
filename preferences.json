@@ -141,32 +141,20 @@
     "placeholder": false,
     "options": [
       {
-        "label": "Soft fill",
+        "label": "Mist",
         "value": "fill"
       },
       {
-        "label": "Accent, like the settings list",
+        "label": "Aura",
         "value": "accent"
       },
       {
-        "label": "Outline",
-        "value": "outline"
+        "label": "Frost",
+        "value": "frost"
       },
       {
-        "label": "Accent tint",
-        "value": "tint"
-      },
-      {
-        "label": "Inverted",
-        "value": "inverted"
-      },
-      {
-        "label": "Text only",
-        "value": "text"
-      },
-      {
-        "label": "Accent dot",
-        "value": "dot"
+        "label": "Ribbon",
+        "value": "ribbon"
       }
     ]
   },
