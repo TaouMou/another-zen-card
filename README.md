@@ -1,8 +1,10 @@
 # Another Zen Card
 
-A solid, glass-free theme for [Zen Browser](https://zen-browser.app).
+A solid theme for [Zen Browser](https://zen-browser.app).
 
-- **Fixed palettes** instead of the workspace gradient: no transparency, blur, grain or gradients
+- **Fixed palettes** instead of the workspace gradient: no transparency, blur, grain or gradients unless you turn on the soft window background
+- **Two surface styles**: Cards outlines the sidebar and the page; Flat puts the sidebar straight on the window, so the page is the one bright surface
+- **Soft window background** (optional): the blurred desktop behind the cards on Windows 11 and macOS, or a subtle gradient elsewhere; the cards and the page stay solid
 - **One card**: the top toolbar and the page share one outlined card
 - **Panel sidebar**: the sidebar is its own outlined card beside the page, with a quiet space label, a segmented space switcher and plain line icons in the footer
 - **Centered address bar**: just the domain in the middle of the toolbar, with no box until you hover or type (the domain-only part uses the script). A boxed version and Zen's full-width bar are also available
@@ -34,6 +36,8 @@ Each palette has a dark and a light version. By default the theme follows Zen's 
 3. In Sine's install box, enter `TaouMou/another-zen-card` and click **Install**, then restart Zen.
 4. For the full card look, switch Zen to the **Sidebar and top toolbar** layout (or set `zen.view.use-single-toolbar` to `false` in `about:config`). In the sidebar-only layout, the page alone becomes the card.
 
+In the Flat surface style, the built-in palettes use a slightly deeper background, so the page stands out without outlines around the sidebar.
+
 The theme replaces the colors from Zen's theme picker, so changes made there won't show while it's on.
 
 ## Settings
@@ -44,6 +48,8 @@ The theme replaces the colors from Zen's theme picker, so changes made there won
 | Mode | Follow Zen's light/dark setting |
 | Custom background, text and accent colors | Warm graphite's colors |
 | Custom palette is light (Custom ignores Mode) | Off |
+| Surface style | Cards |
+| Soft window background | Off |
 | Active tab style | Soft fill |
 | Address bar style | Centered, no background (domain only) |
 | Interface font | System |
