@@ -1380,7 +1380,7 @@
    (Firefox's moz-page-nav-button): 8px corners, 12px padding and gap, a
    thin border and a semibold title. They only differ in the variables
    below, whose fills are see-through so the tab works on a card as well
-   as on the blurred desktop. Mist (saved as "fill") is the default, and
+   as on the blurred desktop. Soft (saved as "fill") is the default, and
    any value without a rule here, like the removed styles, gets it. */
 :root:not([zen-private-window="true"]) {
   & .tabbrowser-tab {
@@ -1443,7 +1443,7 @@
   }
 }
 
-/* Aura (saved as "accent"): the settings list's own colors */
+/* Accent: the settings list's own colors */
 @media -moz-pref("mod.zencard.tabstyle", "accent") {
   :root:not([zen-private-window="true"]) .tabbrowser-tab {
     --zc-tab-fill: var(--zc-tint);
@@ -1452,7 +1452,7 @@
   }
 }
 
-/* Frost: a brighter, frosted fill, close to white in light mode */
+/* Bright (saved as "frost"): a brighter, frosted fill, close to white in light mode */
 @media -moz-pref("mod.zencard.tabstyle", "frost") {
   :root:not([zen-private-window="true"]) .tabbrowser-tab {
     --zc-tab-fill: light-dark(rgb(255 255 255 / 65%), rgb(255 255 255 / 18%));
@@ -1460,7 +1460,7 @@
   }
 }
 
-/* Ribbon: Mist with a small accent bar at the left edge */
+/* Bar (saved as "ribbon"): Soft with a small accent bar at the left edge */
 @media -moz-pref("mod.zencard.tabstyle", "ribbon") {
   :root:not([zen-private-window="true"]) .tabbrowser-tab {
     --zc-tab-fill: linear-gradient(var(--zc-accent), var(--zc-accent)) 3px 50% / 3px 16px no-repeat, color-mix(in srgb, var(--zc-text) 10%, transparent);

@@ -24,7 +24,7 @@
         "value": "slate"
       },
       {
-        "label": "Custom (use the colors below)",
+        "label": "Custom",
         "value": "custom"
       }
     ]
@@ -38,15 +38,15 @@
     "placeholder": false,
     "options": [
       {
-        "label": "Follow Zen's light/dark setting",
+        "label": "Auto",
         "value": "follow"
       },
       {
-        "label": "Always dark",
+        "label": "Dark",
         "value": "dark"
       },
       {
-        "label": "Always light",
+        "label": "Light",
         "value": "light"
       }
     ]
@@ -57,28 +57,28 @@
   },
   {
     "property": "mod.zencard.frame",
-    "label": "Custom background color",
+    "label": "Background",
     "type": "string",
     "defaultValue": "#1f1e1d",
     "border": "value"
   },
   {
     "property": "mod.zencard.text",
-    "label": "Custom text color",
+    "label": "Text",
     "type": "string",
     "defaultValue": "#e8e6dc",
     "border": "value"
   },
   {
     "property": "mod.zencard.accent",
-    "label": "Custom accent color",
+    "label": "Accent",
     "type": "string",
     "defaultValue": "#d97757",
     "border": "value"
   },
   {
     "property": "mod.zencard.customlight",
-    "label": "Custom palette is light (the Mode setting does not apply to the Custom palette)",
+    "label": "Light palette",
     "type": "checkbox",
     "defaultValue": false
   },
@@ -88,38 +88,38 @@
   },
   {
     "property": "mod.zencard.surface",
-    "label": "Surface style",
+    "label": "Surface",
     "type": "dropdown",
     "value": "string",
     "defaultValue": "cards",
     "placeholder": false,
     "options": [
       {
-        "label": "Cards: the sidebar and page are outlined",
+        "label": "Cards",
         "value": "cards"
       },
       {
-        "label": "Flat: the sidebar sits on the window",
+        "label": "Flat",
         "value": "flat"
       }
     ]
   },
   {
     "property": "mod.zencard.softbackground",
-    "label": "Soft window background (shows the desktop on Windows 11 and macOS; on Linux it needs zen.widget.linux.transparency; otherwise a subtle gradient)",
+    "label": "Soft window background",
     "type": "checkbox",
     "defaultValue": false
   },
   {
     "property": "mod.zencard.font",
-    "label": "Interface font",
+    "label": "Font",
     "type": "dropdown",
     "value": "string",
     "defaultValue": "system",
     "placeholder": false,
     "options": [
       {
-        "label": "System (Zen's default)",
+        "label": "System",
         "value": "system"
       },
       {
@@ -134,48 +134,48 @@
   },
   {
     "property": "mod.zencard.tabstyle",
-    "label": "Active tab style",
+    "label": "Active tab",
     "type": "dropdown",
     "value": "string",
     "defaultValue": "fill",
     "placeholder": false,
     "options": [
       {
-        "label": "Mist",
+        "label": "Soft",
         "value": "fill"
       },
       {
-        "label": "Aura",
+        "label": "Accent",
         "value": "accent"
       },
       {
-        "label": "Frost",
+        "label": "Bright",
         "value": "frost"
       },
       {
-        "label": "Ribbon",
+        "label": "Bar",
         "value": "ribbon"
       }
     ]
   },
   {
     "property": "mod.zencard.urlbar",
-    "label": "Address bar style",
+    "label": "Address bar",
     "type": "dropdown",
     "value": "string",
     "defaultValue": "ghost",
     "placeholder": false,
     "options": [
       {
-        "label": "Centered, no background (domain only)",
+        "label": "Centered",
         "value": "ghost"
       },
       {
-        "label": "Centered compact (domain only)",
+        "label": "Boxed",
         "value": "centered"
       },
       {
-        "label": "Full width (Zen's default)",
+        "label": "Full width",
         "value": "full"
       }
     ]
@@ -186,7 +186,7 @@
   },
   {
     "property": "mod.zencard.noghosttabs",
-    "label": "Don't fade tabs that aren't loaded yet",
+    "label": "Don't fade unloaded tabs",
     "type": "checkbox",
     "defaultValue": false
   }
