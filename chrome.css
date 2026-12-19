@@ -420,8 +420,9 @@
       --zen-themed-toolbar-bg-transparent: transparent !important;
       background: transparent !important;
 
+      /* Mostly the frame color, so the desktop only tints it */
       & #zen-main-app-wrapper {
-        background: color-mix(in srgb, var(--zc-frame) 50%, transparent) !important;
+        background: color-mix(in srgb, var(--zc-frame) 85%, transparent) !important;
       }
 
       /* Zen shows empty tabs through a half-transparent layer, and in the
@@ -439,9 +440,8 @@
       }
     }
 
-    /* Flat lets the desktop color the whole sidebar, so the tint is light:
-       white in light mode, the frame in dark. What sits on it is
-       see-through as well. */
+    /* In Flat the tabs and fields sit right on it, so they're see-through
+       as well */
     @media -moz-pref("mod.zencard.surface", "flat") {
       :root:not([popup-window], [customizing]):not([zen-private-window="true"]) {
         --zc-selected: light-dark(color-mix(in srgb, white 86%, transparent), color-mix(in srgb, var(--zc-text) 18%, transparent));
@@ -451,10 +451,6 @@
         --zc-field-hover: color-mix(in srgb, var(--zc-text) 14%, transparent);
         --zc-window-dot: color-mix(in srgb, currentColor 30%, transparent);
         --zc-window-dot-close: color-mix(in srgb, var(--zc-accent) 70%, transparent);
-
-        & #zen-main-app-wrapper {
-          background: color-mix(in srgb, light-dark(white, var(--zc-frame)) 45%, transparent) !important;
-        }
       }
     }
   }

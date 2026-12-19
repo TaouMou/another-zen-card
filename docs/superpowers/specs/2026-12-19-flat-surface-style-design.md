@@ -36,15 +36,14 @@ With both at their defaults, nothing changes from before.
 Works with both styles and only changes the window's background; cards and the
 page stay solid.
 
-- Windows 11 and macOS: the blurred desktop through a tint. Cards uses 50% of the
-  frame color. Flat uses 45%, white in light mode and the frame color in dark, so
-  the desktop colors the whole sidebar (revised the same day: 72% of the frame
-  color hid it). In Flat the selected tab and the fields are see-through fills
+- Windows 11 and macOS: the blurred desktop through the frame color at 85%,
+  in both styles. Lighter tints (50% in Cards, 45% in Flat) were tried on a real
+  desktop and let too much of the wallpaper's color through. In Flat the selected tab and the fields are see-through fills
   and the window dots are stronger.
 - Linux, Flat, with `zen.widget.linux.transparency` and the "my desktop blurs
   Zen's window" setting on: the same.
 - Linux, Cards, with `zen.widget.linux.transparency` on: the desktop through
-  the same 50% tint, not blurred. Nothing sits on the background in Cards, so it
+  the same tint, not blurred. Nothing sits on the background in Cards, so it
   stays readable.
 - Linux, both styles: a soft 1px rim around the see-through window, except when
   it's maximized, tiled or full screen. Windows and macOS draw their own edge.
