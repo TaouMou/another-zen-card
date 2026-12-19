@@ -1501,49 +1501,36 @@
 /* Header: the space name as a small muted label. The space's icon (or
    the chevron that folds pinned tabs) only shows on hover, or while
    pinned tabs are folded, so that control keeps working. The row is a
-   tab's height (Zen's is 44px), and on hover or while its menu is open
-   it takes the selected tab's fill and corners, lined up with the tabs
-   (Zen drew a taller, wider block). The ⋯ is a small square button
-   with its own fill, like the sidebar's other buttons. */
+   tab's height (Zen's is 44px) but never gets a fill, which would make
+   it look like a tab: on hover or while its menu is open, only the name
+   brightens. The ⋯ has no fill either (a gray square stands out over
+   the blurred desktop); its dots brighten instead. */
 :root[zen-sidebar-expanded="true"]:not([zen-unsynced-window]):not([zen-private-window="true"]) .zen-current-workspace-indicator {
   min-height: 36px !important;
   max-height: 36px !important;
   padding-block: 0 !important;
 
   &::before {
-    top: 0 !important;
-    height: 100% !important;
-    left: var(--zen-toolbox-padding) !important;
-    width: calc(100% - 2 * var(--zen-toolbox-padding)) !important;
     background: transparent !important;
-    border-radius: 8px !important;
-    corner-shape: round !important;
-    transition: background-color 0.15s ease !important;
   }
 
-  &:is(:hover, [open="true"])::before,
-  &:has(.zen-workspaces-actions[open="true"])::before {
-    background: var(--zc-surface) !important;
-  }
-
-  /* The fill is an absolutely placed layer, which paints over the name
-     and the ⋯ unless they're placed too (Zen's fill was see-through, so
-     they showed through it) */
-  & :is(.zen-current-workspace-indicator-name, .zen-workspaces-actions) {
-    position: relative !important;
+  &:is(:hover, [open="true"]) .zen-current-workspace-indicator-name,
+  &:has(.zen-workspaces-actions[open="true"]) .zen-current-workspace-indicator-name {
+    color: var(--zc-text) !important;
   }
 
   & .zen-workspaces-actions {
-    --toolbarbutton-hover-background: var(--zc-raised) !important;
-    --toolbarbutton-active-background: var(--zc-raised) !important;
     --toolbarbutton-icon-fill: var(--zc-muted) !important;
+
+    &,
+    & .toolbarbutton-icon {
+      background: none !important;
+    }
 
     & .toolbarbutton-icon {
       width: 24px !important;
       height: 24px !important;
       padding: 4px !important;
-      border-radius: 6px !important;
-      corner-shape: round !important;
     }
 
     &:is(:hover, [open="true"]) {
@@ -1557,6 +1544,7 @@
     font-size: 11px !important;
     font-weight: 400 !important;
     color: var(--zc-muted) !important;
+    transition: color 0.15s ease !important;
   }
 
   & zen-workspace:not([collapsedpinnedtabs]) .zen-current-workspace-indicator:not(:hover) .zen-current-workspace-indicator-stack {
