@@ -5,9 +5,9 @@
  *  - Fixed palettes instead of the workspace gradient
  *  - Two surface styles: Cards (the default) outlines the sidebar
  *    and the page; Flat leaves the sidebar on the window's frame
- *  - Page and top toolbar become one outlined card
- *    (needs the "Sidebar and top toolbar" layout; in the
- *    sidebar-only layout the page alone becomes the card)
+ *  - The page becomes an outlined card; the top toolbar sits on
+ *    the window's background like the sidebar, with the address
+ *    bar as a field
  *  - Accent used sparingly: loading bar, active tab line,
  *    focused address bar
  *
@@ -136,8 +136,6 @@
   /* The docked sidebar and the Library's rail */
   --zc-dock: var(--zc-page);
   --zc-dock-line: var(--zc-line);
-  /* Between the top toolbar and the page */
-  --zc-toolbar-line: var(--zc-line);
   /* Selected tab, Essential and space */
   --zc-selected: var(--zc-surface);
   --zc-selected-essential: var(--zc-raised);
@@ -156,7 +154,6 @@
   :root {
     --zc-dock: transparent;
     --zc-dock-line: transparent;
-    --zc-toolbar-line: transparent;
     --zc-selected: var(--zc-page);
     --zc-selected-essential: var(--zc-page);
     --zc-selected-space-line: transparent;
@@ -404,18 +401,17 @@
 
 /* ---- The card ---- */
 
-/* Layout with a top toolbar: toolbar and page share one outlined card.
-   No overflow clipping on the wrapper, so the address bar's dropdown
-   can still extend past it. Also in compact mode; when compact mode
-   hides the toolbar, the Compact mode section splits them again. */
+/* Layout with a top toolbar: the toolbar sits on the window's background
+   like the sidebar, and the page alone is the outlined card (below). The
+   address bar is a field on it (Address bar section). Also in compact
+   mode; when compact mode hides the toolbar, it slides in as a card of
+   its own (Compact mode section). */
 :root:not([zen-single-toolbar="true"]):not([inDOMFullscreen="true"]):not([popup-window]):not([zen-private-window="true"]) {
   & #zen-appcontent-wrapper {
     margin: var(--zen-element-separation) !important;
     margin-inline-start: 0 !important;
-    background: var(--zc-page) !important;
-    border: 1px solid var(--zc-line) !important;
-    border-radius: var(--zc-radius) !important;
-    corner-shape: round !important;
+    background: transparent !important;
+    border: none !important;
   }
 
   &[zen-right-side="true"] #zen-appcontent-wrapper {
@@ -423,21 +419,14 @@
     margin-inline-end: 0 !important;
   }
 
-  /* Sits inside the card's 1px border, so its corners are 1px tighter */
   & #zen-appcontent-navbar-wrapper {
-    background: var(--zc-page) !important;
-    border-bottom: 1px solid var(--zc-toolbar-line) !important;
-    border-radius: calc(var(--zc-radius) - 1px) calc(var(--zc-radius) - 1px) 0 0 !important;
+    background: transparent !important;
+    border-bottom: none !important;
+    border-radius: 0 !important;
   }
 
   & #zen-tabbox-wrapper {
     margin: 0 !important;
-  }
-
-  & #tabbrowser-tabbox #tabbrowser-tabpanels .browserSidebarContainer:not(.zen-glance-overlay) {
-    box-shadow: none !important;
-    corner-shape: round !important;
-    border-radius: 0 0 calc(var(--zc-radius) - 1px) calc(var(--zc-radius) - 1px) !important;
   }
 }
 
@@ -448,9 +437,8 @@
   corner-shape: round !important;
 }
 
-/* Sidebar-only layout: the page alone becomes the outlined card, also in
-   compact mode */
-:root[zen-single-toolbar="true"]:not([inDOMFullscreen="true"]):not([popup-window]):not([zen-private-window="true"]) {
+/* The page is the outlined card in both layouts, also in compact mode */
+:root:not([inDOMFullscreen="true"]):not([popup-window]):not([zen-private-window="true"]) {
   & #tabbrowser-tabbox #tabbrowser-tabpanels .browserSidebarContainer:not(.zen-glance-overlay) {
     box-shadow: none !important;
     border: 1px solid var(--zc-line) !important;
@@ -504,19 +492,24 @@
   }
 }
 
-/* Centered, no background (the default): the domain sits on the bare
-   toolbar, slightly dimmed. Hovering brings it to full brightness and
-   fades in the buttons; no box ever appears. While typing (when Zen
-   doesn't float the bar) a faint wash shows where the field is. */
+/* Centered (the default): the address sits in a field on the toolbar,
+   the same field as the sidebar's address bar (a faint wash in Flat, an
+   outlined inset field in Cards). The domain is slightly dimmed until
+   the field is hovered or focused, when it brightens and the buttons
+   fade in. */
 @media not (-moz-pref("mod.zencard.urlbar", "full") or -moz-pref("mod.zencard.urlbar", "centered")) {
   :root:not([zen-single-toolbar="true"], [zc-customize-layout="single"]):not([zen-private-window="true"]) #urlbar:not([breakout-extend]) {
     & > .urlbar-background {
-      background-color: transparent !important;
-      transition: background-color 0.2s ease !important;
+      background-color: var(--zc-field) !important;
+      box-shadow: inset 0 0 0 1px var(--zc-field-line) !important;
+      border-radius: 8px !important;
+      corner-shape: round !important;
+      transition: box-shadow 0.2s ease, background-color 0.2s ease !important;
     }
 
-    &[focused="true"] > .urlbar-background {
-      background-color: color-mix(in srgb, currentColor 7%, transparent) !important;
+    &:is(:hover, [focused="true"]) > .urlbar-background {
+      background-color: var(--zc-field-hover) !important;
+      box-shadow: inset 0 0 0 1px var(--zc-field-line-hover) !important;
     }
 
     & .urlbar-input {

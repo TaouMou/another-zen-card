@@ -5,9 +5,9 @@ A solid theme for [Zen Browser](https://zen-browser.app).
 - **Fixed palettes** instead of the workspace gradient: no transparency, blur, grain or gradients unless you turn on the soft window background
 - **Two surface styles**: Cards outlines the sidebar and the page; Flat puts the sidebar straight on the window, so the page is the one bright surface
 - **Soft window background** (optional): the blurred desktop shows through on Windows 11 and macOS, in the gaps around the cards, or behind the whole sidebar in Flat. On Linux it needs a little setup (below). Everywhere else you get a subtle gradient. The cards and the page stay solid
-- **One card**: the top toolbar and the page share one outlined card
+- **Page card**: the page is an outlined card; the top toolbar sits on the window's background like the sidebar
 - **Panel sidebar**: the sidebar is its own outlined card beside the page, with a quiet space label, a segmented space switcher and plain line icons in the footer
-- **Centered address bar**: just the domain in the middle of the toolbar, with no box until you hover or type (the domain-only part uses the script). A boxed version and Zen's full-width bar are also available
+- **Centered address bar**: just the domain in the middle of the toolbar, in the same quiet field as the sidebar's address bar, brightening on hover (the domain-only part uses the script). A boxed version and Zen's full-width bar are also available
 - **Window buttons in the sidebar**: minimize, maximize and close become three small dots at the start of the sidebar's top row, or stacked at the top of a collapsed sidebar (Windows and Linux, sidebar on the left; uses the script)
 - **Customize Toolbar in your layout**: in the sidebar-only layout, Customize shows the toolbar where Zen puts it, in the sidebar; with the sidebar collapsed, the sidebar stays narrow (the script)
 - **Compact mode**: whatever Zen hides (the sidebar, the toolbar or both) comes back as a floating card lined up with the page card, fading in with a short slide; a faint mark at the window's edge shows where the hidden sidebar is, and the address bar no longer takes focus at startup (the script)
@@ -35,7 +35,7 @@ Each palette has a dark and a light version. By default the theme follows Zen's 
 1. Install [Sine](https://github.com/CosmoCreeper/Sine).
 2. Some features use a small script (marked below), and Sine only runs scripts from mods outside its store when you allow it: open Sine's settings and turn on **installing JS from unofficial sources**. Without it the theme still works, without those features.
 3. In Sine's install box, enter `TaouMou/another-zen-card` and click **Install**, then restart Zen.
-4. For the full card look, switch Zen to the **Sidebar and top toolbar** layout (or set `zen.view.use-single-toolbar` to `false` in `about:config`). In the sidebar-only layout, the page alone becomes the card.
+4. The theme works in both of Zen's layouts. For the centered address bar, use the **Sidebar and top toolbar** layout (or set `zen.view.use-single-toolbar` to `false` in `about:config`).
 
 To show the desktop on Linux, set `zen.widget.linux.transparency` to `true` in `about:config`, restart Zen and turn on the soft window background. Zen doesn't ask for blur on Linux, so the desktop looks sharp unless something else blurs it, such as a KWin add-on with force blur.
 
@@ -52,7 +52,7 @@ The theme replaces the colors from Zen's theme picker, so changes made there won
 | Surface | Cards |
 | Soft window background | Off |
 | Active tab | Soft |
-| Address bar | Centered (domain only, no box) |
+| Address bar | Centered (domain only, in a field) |
 | Font | System |
 | Don't fade unloaded tabs | Off |
 | Open settings in a tab | Off |
