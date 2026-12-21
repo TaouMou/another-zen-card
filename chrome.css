@@ -366,11 +366,19 @@
     /* Windows: Zen asks for Acrylic, the taskbar's material (Firefox's
        widget.windows.mica.toplevel-backdrop, which Zen sets to 2): a blur
        of whatever is behind the window under a lighter gray than the
-       taskbar's. Measured against the taskbar, 65% of the frame color
-       gives about the same brightness and still shows the colors behind. */
+       taskbar's, lighter still while the window is focused. The dark
+       taskbar gets its brightness from a darker tint, not a thicker one,
+       so the colors behind still show. Measured against it (window
+       focused), 70% of a darker frame color (62% frame, the rest black)
+       matches both its brightness and how much color comes through; the
+       plain frame color needed 85% and let half as much through. Light
+       mode keeps the plain frame color. */
     @media (-moz-platform: windows) {
       :root:not([popup-window], [customizing]):not([zen-private-window="true"]) #zen-main-app-wrapper {
-        background: color-mix(in srgb, var(--zc-frame) 65%, transparent) !important;
+        background: light-dark(
+          color-mix(in srgb, var(--zc-frame) 85%, transparent),
+          color-mix(in srgb, color-mix(in srgb, var(--zc-frame) 62%, black) 70%, transparent)
+        ) !important;
       }
     }
 
