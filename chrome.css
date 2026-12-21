@@ -366,7 +366,7 @@
     /* Windows: Zen asks for Acrylic, the taskbar's material (Firefox's
        widget.windows.mica.toplevel-backdrop, which Zen sets to 2): a blur
        of whatever is behind the window under a lighter gray than the
-       taskbar's, lighter still while the window is focused. The dark
+       taskbar's (an unfocused window loses the see-through). The dark
        taskbar gets its brightness from a darker tint, not a thicker one,
        so the colors behind still show. Measured against it (window
        focused), 70% of a darker frame color (62% frame, the rest black)
