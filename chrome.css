@@ -425,8 +425,12 @@
     border-radius: 0 !important;
   }
 
+  /* A gap above the page as tall as the one between the window's top
+     edge and the address field, so the field sits in the middle of the
+     strip (Zen's toolbar leaves less room under the field than above) */
   & #zen-tabbox-wrapper {
     margin: 0 !important;
+    margin-top: calc(var(--zen-element-separation) - 2px) !important;
   }
 }
 
@@ -479,6 +483,12 @@
     & #urlbar-container {
       max-width: min(560px, 48%) !important;
       margin-inline: auto !important;
+      /* Centered in the space between the buttons, which is off-center
+         when one side has more of them; card-tint.uc.js measures the
+         difference so it sits over the middle of the page. An offset,
+         not a transform, which would trap Zen's floating address bar. */
+      position: relative !important;
+      left: var(--zc-urlbar-shift, 0px) !important;
     }
 
     & #urlbar:not([breakout-extend]) .urlbar-input {
@@ -1282,6 +1292,11 @@
       background: transparent !important;
       border-bottom: none !important;
       border-radius: 0 !important;
+    }
+
+    /* The toolbar floats over the page here, so no gap under it */
+    & #zen-tabbox-wrapper {
+      margin-top: 0 !important;
     }
 
     & #tabbrowser-tabpanels[has-toolbar-hovered] .browserContainer {

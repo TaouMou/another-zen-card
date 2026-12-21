@@ -1,13 +1,13 @@
 {
   "id": "2bf83ae5-3622-4522-9174-fe2d6825a333",
   "name": "Another Zen Card",
-  "description": "A solid, glass-free theme: fixed palettes instead of the workspace gradient, the page and toolbar as one outlined card, and the accent kept for a few small touches.",
+  "description": "A solid, glass-free theme: fixed palettes instead of the workspace gradient, the page as an outlined card under a toolbar on the window's background, and the accent kept for a few small touches.",
   "homepage": "https://github.com/TaouMou/another-zen-card",
   "js": true,
   "scripts": {
     "card-tint.uc.js": {
       "name": "Card helpers",
-      "description": "Shows only the domain in the centered address bar, cross-fades the Library, moves the window buttons into the sidebar, opens extension popups from the Extensions button, themes the settings dialogs, can open settings in a tab, keeps Customize Toolbar in the current layout, and leaves the address bar unfocused at startup.",
+      "description": "Shows only the domain in the centered address bar and keeps it over the middle of the page, cross-fades the Library, moves the window buttons into the sidebar, opens extension popups from the Extensions button, themes the settings dialogs, can open settings in a tab, keeps Customize Toolbar in the current layout, and leaves the address bar unfocused at startup.",
       "include": ["chrome://browser/content/browser.xhtml"]
     }
   },

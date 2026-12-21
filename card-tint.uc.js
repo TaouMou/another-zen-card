@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name           Another Zen Card
-// @description    Shows only the domain in the centered address bar, cross-fades the
-//                 Library, moves the window buttons into the sidebar, shows Customize
+// @description    Shows only the domain in the centered address bar and keeps it over the
+//                 middle of the page, cross-fades the Library, moves the window buttons into the sidebar, shows Customize
 //                 Toolbar in the current layout, opens extension popups from the
 //                 Extensions button, themes the settings dialogs, can open settings
 //                 in a tab, and leaves the address bar unfocused at startup.
@@ -72,6 +72,81 @@
   }
 
   const urlbarPrefObserver = { observe: refreshUrlbar };
+
+  // ---- Address field over the middle of the page ----
+  // Firefox centers the field in the space between the toolbar's
+  // buttons, which is off-center when one side has more of them (back,
+  // forward and reload against two). Measure how far the field's middle
+  // is from the page's and hand chrome.css that offset as
+  // --zc-urlbar-shift, only as far as the free space on that side
+  // allows. chrome.css applies it as a relative offset, which leaves the
+  // layout alone, so the field's own spot is its box minus the offset.
+  // Measured again whenever the toolbar, the page or a toolbar item
+  // changes size, and when items are added or removed.
+  const urlbarContainer = document.getElementById("urlbar-container");
+  const navBar = document.getElementById("nav-bar");
+  const URLBAR_SHIFT = "--zc-urlbar-shift";
+  // Kept free between the field and the nearest button
+  const URLBAR_SHIFT_CLEARANCE = 4;
+
+  function centerUrlbar() {
+    const tabbox = document.getElementById("tabbrowser-tabbox");
+    if (!urlbarContainer?.isConnected || !tabbox) {
+      return;
+    }
+    const applied = parseFloat(getComputedStyle(urlbarContainer).left) || 0;
+    const box = urlbarContainer.getBoundingClientRect();
+    let shift = 0;
+    if (box.width && !root.hasAttribute("customizing")) {
+      const left = box.left - applied;
+      const right = box.right - applied;
+      const page = tabbox.getBoundingClientRect();
+      shift = (page.left + page.right) / 2 - (left + right) / 2;
+
+      let roomLeft = Infinity;
+      let roomRight = Infinity;
+      for (const item of navBar.querySelectorAll("toolbarbutton, toolbaritem, toolbarspring")) {
+        if (item === urlbarContainer || urlbarContainer.contains(item)) {
+          continue;
+        }
+        const r = item.getBoundingClientRect();
+        if (!r.width) {
+          continue;
+        }
+        if (r.right <= left + 1) {
+          roomLeft = Math.min(roomLeft, left - r.right);
+        } else if (r.left >= right - 1) {
+          roomRight = Math.min(roomRight, r.left - right);
+        }
+      }
+      const lowest = Math.min(0, -(roomLeft - URLBAR_SHIFT_CLEARANCE));
+      const highest = Math.max(0, roomRight - URLBAR_SHIFT_CLEARANCE);
+      shift = Math.round(Math.min(highest, Math.max(lowest, shift)));
+    }
+    if (Math.round(applied) !== shift) {
+      urlbarContainer.style.setProperty(URLBAR_SHIFT, `${shift}px`);
+    }
+  }
+
+  const urlbarResizeObserver = new ResizeObserver(timed("address field", centerUrlbar));
+
+  // A new item may be anything, so watch every one of them again
+  function watchToolbarItems() {
+    urlbarResizeObserver.disconnect();
+    const tabbox = document.getElementById("tabbrowser-tabbox");
+    if (tabbox) {
+      urlbarResizeObserver.observe(tabbox);
+    }
+    urlbarResizeObserver.observe(navBar);
+    for (const item of navBar.querySelectorAll("toolbarbutton, toolbaritem, toolbarspring")) {
+      if (!urlbarContainer.contains(item) || item === urlbarContainer) {
+        urlbarResizeObserver.observe(item);
+      }
+    }
+  }
+
+  const toolbarItemsObserver = new MutationObserver(timed("address field", watchToolbarItems));
+  const onAfterCustomization = timed("address field", watchToolbarItems);
 
   // ---- Library cross-fade ----
   // As the Library opens, Zen fades the sidebar out with an inline opacity
@@ -549,6 +624,18 @@
       refreshUrlbar();
     }
 
+    if (urlbarContainer && navBar) {
+      watchToolbarItems();
+      // Items added or removed, and the window buttons leaving the toolbar
+      for (const id of ["nav-bar", "nav-bar-customization-target"]) {
+        const element = document.getElementById(id);
+        if (element) {
+          toolbarItemsObserver.observe(element, { childList: true });
+        }
+      }
+      window.addEventListener("aftercustomization", onAfterCustomization);
+    }
+
     if (typeof window.openPreferences === "function") {
       originalOpenPreferences = window.openPreferences;
       window.openPreferences = timed("settings", openSettings);
@@ -568,6 +655,9 @@
         gBrowser.tabContainer.removeEventListener("mousedown", onCloseMarkMouseDown, true);
         gBrowser.tabContainer.removeEventListener("click", onCloseMarkClick, true);
         windowButtonsObserver.disconnect();
+        urlbarResizeObserver.disconnect();
+        toolbarItemsObserver.disconnect();
+        window.removeEventListener("aftercustomization", onAfterCustomization);
         if (originalTrim) {
           gURLBar._zenTrimURL = originalTrim;
           Services.prefs.removeObserver(PREF_URLBAR, urlbarPrefObserver);
