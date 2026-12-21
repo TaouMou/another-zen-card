@@ -363,6 +363,17 @@
       }
     }
 
+    /* Windows: Zen asks for Acrylic, the taskbar's material (Firefox's
+       widget.windows.mica.toplevel-backdrop, which Zen sets to 2): a blur
+       of whatever is behind the window under a lighter gray than the
+       taskbar's. Measured against the taskbar, 65% of the frame color
+       gives about the same brightness and still shows the colors behind. */
+    @media (-moz-platform: windows) {
+      :root:not([popup-window], [customizing]):not([zen-private-window="true"]) #zen-main-app-wrapper {
+        background: color-mix(in srgb, var(--zc-frame) 65%, transparent) !important;
+      }
+    }
+
     /* A soft rim around the window, following the corners Firefox gives
        it. Windows and macOS draw their own. */
     @media (-moz-platform: linux) {
