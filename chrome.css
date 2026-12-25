@@ -574,9 +574,8 @@
 
 /* Centered compact address bar ("Full width" turns it off).
    A shorter box in the middle of the toolbar with the text centered.
-   card-tint.uc.js also trims the text to just the domain. The floating
-   bar that opens when you type is positioned by Zen on its own, so it
-   keeps its full width. */
+   card-tint.uc.js also trims the text to just the domain. The bar
+   that opens on a click has its own size (Open address bar, below). */
 @media not -moz-pref("mod.zencard.urlbar", "full") {
   :root:not([zen-single-toolbar="true"], [zc-customize-layout="single"]):not([zen-private-window="true"]) {
     & #urlbar-container {
@@ -683,37 +682,74 @@
   }
 }
 
-/* Floating address bar (the big one Zen opens in the middle of the
-   window): a Spotlight-style card. A larger field with an accent caret
-   instead of an accent outline, results at normal weight with muted
-   addresses and group labels, and the selected result in a light accent
-   tint with an accent icon (Zen fills it with the accent and white text).
-   It sets the theme's text color and color scheme itself rather than
-   inheriting the toolbar's. */
-:root:not([zen-private-window="true"]) #urlbar[open][zen-floating-urlbar="true"] {
+/* Open address bar. Zen floats a big one in the middle of the window;
+   here it opens in place: attached to the small field with a CSS anchor,
+   a bit wider, in the page color with a brighter border, and nothing
+   behind it dims. When the field is off screen as it opens (a hidden
+   sidebar, fullscreen), card-tint.uc.js adds [zc-field-hidden] and the
+   bar sits at the top of the window, centered; without the script it
+   stays at the window's edge by the field. The bar-only little window is the address bar, so
+   it keeps its own size and placement. The bar sets the theme's text
+   color and color scheme itself rather than inheriting the toolbar's. */
+:root:not([zen-private-window="true"], [zen-little-window-urlbar-only]) {
+  & #urlbar-container {
+    anchor-name: --zc-address !important;
+  }
+
+  & #urlbar[open][zen-floating-urlbar="true"] {
+    --zc-open-width: min(max(anchor-size(--zc-address width, 0px) + 120px, 480px), 100vw - 16px);
+    position: fixed !important;
+    /* Half its height above the field's middle, so the text stays put */
+    top: max(8px, anchor(--zc-address center, 26px) - 18px) !important;
+    left: clamp(8px, anchor(--zc-address center, 50vw) - var(--zc-open-width) / 2, 100vw - 8px - var(--zc-open-width)) !important;
+    right: auto !important;
+    bottom: auto !important;
+    margin: 0 !important;
+    translate: none !important;
+    min-width: 0 !important;
+    width: var(--zc-open-width) !important;
+    --urlbar-container-height: 36px !important;
+    --urlbar-height: 36px !important;
+    font-size: inherit !important;
+
+    &[zc-field-hidden] {
+      top: 16px !important;
+      left: calc(50vw - var(--zc-open-width) / 2) !important;
+    }
+
+    /* Suggestions, when there are any, sit under a thin line */
+    &:not([noresults]) > .urlbarView {
+      border-top: 1px solid var(--zc-line) !important;
+    }
+  }
+}
+
+:root[zen-little-window-urlbar-only]:not([zen-private-window="true"]) #urlbar[open][zen-floating-urlbar="true"] {
   --urlbar-container-height: 64px !important;
+
+  & .urlbar-input {
+    font-size: 18px !important;
+  }
+}
+
+:root:not([zen-private-window="true"]) #urlbar[open][zen-floating-urlbar="true"] {
   --toolbox-textcolor: var(--zc-text) !important;
   --toolbar-field-color: var(--zc-text) !important;
   --toolbar-field-focus-color: var(--zc-text) !important;
   color: var(--zc-text) !important;
   color-scheme: var(--zc-scheme) !important;
 
-  /* Lifted: the raised surface with a brighter border and round corners.
-     The huge shadow spread dims the whole window behind it, like
-     Spotlight, so a busy page or wallpaper fades back. */
   &,
   & > .urlbar-background {
-    border-radius: 14px !important;
+    border-radius: 10px !important;
     corner-shape: round !important;
   }
 
   & > .urlbar-background {
-    background-color: var(--zc-raised) !important;
+    background-color: var(--zc-page) !important;
     outline: 1px solid color-mix(in srgb, var(--zc-text) 22%, var(--zc-frame)) !important;
     outline-offset: -1px !important;
-    box-shadow:
-      0 0 0 100vmax rgb(0 0 0 / 0.45),
-      0 24px 80px -24px rgb(0 0 0 / 0.55) !important;
+    box-shadow: 0 8px 24px var(--zc-float-shadow) !important;
   }
 
   /* Empty field: a muted search icon instead of Zen's info icon */
@@ -726,7 +762,6 @@
   }
 
   & .urlbar-input {
-    font-size: 18px !important;
     caret-color: var(--zc-accent) !important;
   }
 
@@ -747,7 +782,8 @@
     }
 
     &[selected] {
-      background-color: color-mix(in srgb, var(--zc-accent) 16%, transparent) !important;
+      background-color: var(--zc-surface) !important;
+      box-shadow: inset 0 0 0 1px var(--zc-line) !important;
 
       & *,
       & .urlbarView-title-separator::before {
@@ -757,7 +793,7 @@
       & .urlbarView-favicon {
         fill: var(--zc-accent) !important;
         stroke: var(--zc-accent) !important;
-        background-color: color-mix(in srgb, var(--zc-accent) 22%, transparent) !important;
+        background-color: transparent !important;
       }
     }
   }

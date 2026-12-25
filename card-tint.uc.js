@@ -148,6 +148,26 @@
   const toolbarItemsObserver = new MutationObserver(timed("address field", watchToolbarItems));
   const onAfterCustomization = timed("address field", watchToolbarItems);
 
+  // ---- Open address bar without its field ----
+  // chrome.css opens the address bar in place, over the small field. In a
+  // hidden sidebar or in fullscreen the field is off screen, so
+  // [zc-field-hidden] puts the bar in the middle instead. Decided once,
+  // as the bar opens (before it's drawn): a sidebar that slides away
+  // later shouldn't move the bar while you type.
+  const FIELD_HIDDEN = "zc-field-hidden";
+
+  function markHiddenField() {
+    let hidden = false;
+    if (document.getElementById("urlbar").hasAttribute("breakout-extend")) {
+      const box = urlbarContainer.getBoundingClientRect();
+      const middle = box.left + box.width / 2;
+      hidden = !box.width || middle < 0 || middle > window.innerWidth;
+    }
+    document.getElementById("urlbar").toggleAttribute(FIELD_HIDDEN, hidden);
+  }
+
+  const openUrlbarObserver = new MutationObserver(timed("open address bar", markHiddenField));
+
   // ---- Library cross-fade ----
   // As the Library opens, Zen fades the sidebar out with an inline opacity
   // (1 to 0 during its spring) and back in as it closes, then clears it.
@@ -688,6 +708,10 @@
         }
       }
       window.addEventListener("aftercustomization", onAfterCustomization);
+      openUrlbarObserver.observe(document.getElementById("urlbar"), {
+        attributes: true,
+        attributeFilter: ["breakout-extend"],
+      });
     }
 
     if (typeof window.openPreferences === "function") {
@@ -714,6 +738,7 @@
         windowButtonsObserver.disconnect();
         urlbarResizeObserver.disconnect();
         toolbarItemsObserver.disconnect();
+        openUrlbarObserver.disconnect();
         window.removeEventListener("aftercustomization", onAfterCustomization);
         if (originalTrim) {
           gURLBar._zenTrimURL = originalTrim;
