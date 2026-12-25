@@ -28,6 +28,14 @@
   }
 }
 
+/* The opening animation (see chrome.css) */
+@keyframes zc-grow {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
 @-moz-document url-prefix("about:preferences"), url-prefix("about:settings"), url-prefix("about:addons"), url-prefix("about:config"), url-prefix("about:support"), url-prefix("about:profiles"), url-prefix("about:downloads"), url-prefix("about:logins"), url-prefix("about:processes"), url-prefix("chrome://browser/content/preferences/"), url-prefix("chrome://browser/content/migration/"), url-prefix("chrome://browser/content/sanitize"), url-prefix("chrome://pippki/content/"), url-prefix("chrome://global/content/commonDialog") {
   /* ---- Palettes (same values and light/dark rule as chrome.css) ---- */
   :root {
@@ -777,6 +785,42 @@
     &[zen-closing] {
       animation: zc-dialog-out 0.12s ease-out forwards !important;
       pointer-events: none !important;
+    }
+  }
+
+  /* ---- Animations ----
+     The same as the browser window's: dialogs grow in, checks pop in,
+     buttons give when pressed. Toggles already slide. */
+  @media (not (-moz-pref("mod.zencard.noanimations"))) and (not (prefers-reduced-motion: reduce)) {
+    dialog[open],
+    .dialogOverlay:not([style*="opacity"]) > .dialogBox:not([zen-closing]) {
+      animation: zc-grow 140ms cubic-bezier(0.2, 0, 0, 1) !important;
+    }
+
+    /* A transition, so boxes that are already checked stay still when a
+       page opens */
+    :is(input[type="checkbox"], input[type="radio"], .checkbox-check, .radio-check) {
+      transition: background-size 0.14s cubic-bezier(0.2, 0, 0, 1) !important;
+    }
+
+    :is(input[type="checkbox"], .checkbox-check):not(:checked, [checked], :indeterminate) {
+      background-size: 4px !important;
+    }
+
+    :is(input[type="radio"], .radio-check):not(:checked, [selected]) {
+      background-size: 4px 4px !important;
+    }
+
+    :is(input[type="radio"]:checked, .radio-check[selected]) {
+      background-size: 14px 14px !important;
+    }
+
+    .button-background {
+      transition: scale 0.1s ease-out !important;
+    }
+
+    button:active:hover:not(:disabled) > .button-background {
+      scale: 0.96 !important;
     }
   }
 

@@ -2355,8 +2355,9 @@ slot[part="content"]:only-child {
 }
 
 /* ---- Opening animation ----
-   Menus, panels and the address bar's results fade in while growing a
-   little from where they were opened. "Turn off animations" and the
+   Menus, panels, dialogs, notifications and the address bar's results
+   fade in while growing a little, menus and panels from where they were
+   opened. "Turn off animations" and the
    system's own reduced motion setting both leave them out.
 
    Each popup is a window of its own that can't move smoothly, so the
@@ -2427,6 +2428,43 @@ slot[part="content"]:only-child {
     & .urlbarView {
       animation: zc-grow 140ms cubic-bezier(0.2, 0, 0, 1) !important;
       transform-origin: 50% 0 !important;
+    }
+  }
+
+  /* Dialogs over a page, instead of Zen's drop from above. While a dialog
+     loads, Firefox keeps its overlay at opacity 0.01 (inline), so the
+     animation waits for that to go or it would play unseen. */
+  :root:not([zen-private-window="true"]) .dialogBox:not([zen-closing]) {
+    animation: none !important;
+
+    .dialogOverlay:not([style*="opacity"]) > & {
+      animation: zc-grow 140ms cubic-bezier(0.2, 0, 0, 1) !important;
+    }
+  }
+
+  /* Notifications, instead of Zen's bounce from nothing. Zen's script
+     animates their transform; holding it still leaves its fade-out. */
+  :root:not([zen-private-window="true"]) #zen-toast-container .zen-toast {
+    animation: zc-grow 140ms cubic-bezier(0.2, 0, 0, 1) !important;
+    transform: none !important;
+    transform-origin: 100% 0 !important;
+  }
+
+  :root[zen-right-side="true"]:not([zen-private-window="true"]) #zen-toast-container .zen-toast {
+    transform-origin: 0 0 !important;
+  }
+
+  /* Firefox's own buttons in panels. The older kind has Zen's press
+     effect already. Inside a shadow tree, so it follows a variable. */
+  :root:not([zen-private-window="true"]) moz-button {
+    --zc-press: 0.96;
+  }
+
+  .button-background {
+    transition: scale 0.1s ease-out !important;
+
+    button:active:hover:not(:disabled) > & {
+      scale: var(--zc-press, none) !important;
     }
   }
 
