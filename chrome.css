@@ -1847,17 +1847,30 @@
 }
 
 /* ---- Library pane ----
-   The section rail (Routing, Media, Downloads...) becomes an outlined
-   card like the sidebar. Icons and labels use the text color (muted
-   when not open) instead of the accent, and the open section gets the
-   selected tab's fill and border. Zen's icon animations and press
-   effect stay; hover and selection fade like the rest of the theme. */
+   A slim rail of small icons down the side (Zen's is a column of tall
+   buttons with labels), so the lists get the width. The rail is a card
+   like the sidebar. Icons use the text color (muted when not open)
+   instead of the accent, and the open section gets the selected tab's
+   fill and border. The names are hidden but kept for screen readers;
+   card-tint.uc.js shows them as tooltips. Zen's icon animations and
+   press effect stay. */
 :root:not([zen-private-window="true"]) {
+  --zen-library-side-min-width: 48px !important;
+
+  /* Room for the traffic lights */
+  @media (-moz-platform: macos) {
+    --zen-library-side-min-width: 84px !important;
+  }
+
   /* Zen gives the rail height: 100%, which pushes its bottom margin and
      corners out of the window; letting the flex row stretch it keeps
      them inside. */
   & zen-library #zen-library-side {
     height: auto !important;
+    box-sizing: border-box !important;
+    width: var(--zen-library-side-min-width) !important;
+    flex: none !important;
+    justify-content: flex-start !important;
     margin: var(--zen-element-separation) !important;
     margin-inline-end: 0 !important;
     background: var(--zc-dock) !important;
@@ -1872,15 +1885,56 @@
     margin-inline-end: var(--zen-element-separation) !important;
   }
 
+  & #zen-library-sidebar-tabs {
+    gap: 4px !important;
+    padding-block: 6px !important;
+    align-items: center !important;
+  }
+
+  & #zen-library-footer {
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 2px !important;
+    margin-top: auto !important;
+    padding: 6px 0 !important;
+  }
+
   & .zen-library-tab {
-    font-weight: 400 !important;
+    --zen-library-sprite-size: 20px !important;
+    box-sizing: border-box !important;
+    flex: none !important;
+    width: 34px !important;
+    height: 34px !important;
+    margin: 0 !important;
+    padding: 0 !important;
     color: var(--zc-muted) !important;
     transition: color 0.2s ease !important;
+
+    & > label {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: 0 !important;
+      overflow: hidden !important;
+      clip-path: inset(50%) !important;
+    }
 
     &::before {
       border-radius: 8px !important;
       corner-shape: round !important;
       transition: transform 0.1s ease-in-out, background-color 0.2s ease, box-shadow 0.2s ease !important;
+    }
+
+    /* Download progress: a thin ring around the icon. Zen fills a disc
+       behind it, which hides an icon in the text color. */
+    &::after {
+      top: 3px !important;
+      width: 28px !important;
+      height: 28px !important;
+      border: none !important;
+      box-shadow: none !important;
+      background: conic-gradient(var(--zc-accent) var(--zen-library-download-progress, 0%), color-mix(in srgb, var(--zc-text) 18%, transparent) 0) !important;
+      mask: radial-gradient(closest-side, transparent calc(100% - 2.5px), black calc(100% - 2px)) !important;
     }
 
     &:hover::before {
@@ -1898,8 +1952,175 @@
   }
 
   & :is(.zen-library-tab-icon-image, .empty-state-icon-image) {
-    --stroke: currentColor !important;
-    --fill: color-mix(in srgb, currentColor 22%, transparent) !important;
+    --zen-library-tab-icon-stroke: currentColor !important;
+    --zen-library-tab-icon-fill: color-mix(in srgb, currentColor 22%, transparent) !important;
+  }
+
+  /* Search field and filter: the theme's quiet field, with the filter as
+     an icon. Routing's button there adds a route, so it keeps its name. */
+  & zen-library {
+    --zen-library-radius: 8px !important;
+    --zen-library-pill-bg: color-mix(in srgb, var(--zc-text) 6%, transparent) !important;
+    --zen-library-pill-hover-bg: color-mix(in srgb, var(--zc-text) 10%, transparent) !important;
+  }
+
+  & .zen-library-search-top {
+    padding: var(--zen-element-separation) 10px 6px !important;
+  }
+
+  & :is(.zen-library-search-box, .zen-library-filter-button) {
+    height: 32px !important;
+    padding-inline: 10px !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+  }
+
+  & .zen-library-section:not([data-section="space-routing"]) .zen-library-filter-button {
+    width: 32px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+    background: transparent !important;
+
+    &:hover {
+      background: var(--zen-library-pill-hover-bg) !important;
+    }
+
+    & > span {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      overflow: hidden !important;
+      clip-path: inset(50%) !important;
+    }
+  }
+
+  & .zen-library-filter-chip {
+    padding: 6px 10px !important;
+    font-size: 13px !important;
+
+    &[active] {
+      background: var(--zc-surface) !important;
+      box-shadow: inset 0 0 0 1px var(--zc-line-strong) !important;
+    }
+  }
+
+  & .zen-library-filter-done {
+    padding: 6px 12px !important;
+    font-weight: 400 !important;
+  }
+
+  /* Lists: one line per item, the title first and its details at the end.
+     Zen's rows contain their size, so the height comes from
+     contain-intrinsic-size. */
+  & .zen-library-search-results {
+    padding-inline: 8px !important;
+  }
+
+  & :is(.zen-library-group, .zen-library-filter-group) h3 {
+    font-size: 11px !important;
+    font-weight: 400 !important;
+    color: var(--zc-muted) !important;
+    opacity: 1 !important;
+  }
+
+  & .zen-library-row {
+    border-radius: 8px !important;
+
+    &:hover {
+      background: color-mix(in srgb, var(--zc-text) 6%, transparent) !important;
+    }
+  }
+
+  & .zen-library-row-title {
+    font-size: 13px !important;
+    font-weight: 400 !important;
+  }
+
+  & .zen-library-row-subtitle {
+    font-size: 11.5px !important;
+    color: var(--zc-muted) !important;
+    opacity: 1 !important;
+  }
+
+  & :is(zen-library-history-section, zen-library-downloads-section, .zen-library-routing-row) {
+    & .zen-library-row-text,
+    & .zen-library-routing-lines {
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 10px !important;
+    }
+
+    & .zen-library-row-title {
+      flex: 1 !important;
+      min-width: 0 !important;
+    }
+
+    & .zen-library-row-subtitle {
+      flex: 0 1 auto !important;
+      min-width: 0 !important;
+      max-width: 40% !important;
+    }
+  }
+
+  /* The buttons only show on hover; at rest they leave no gap */
+  & .zen-library-row:not(:hover, [menu-open]) > .zen-library-row-actions {
+    display: none !important;
+  }
+
+  /* The title keeps its room when the buttons show; the script puts the
+     address and date in a tooltip */
+  & :is(zen-library-history-section .zen-library-row, zen-library-downloads-section .zen-library-row:not(:has(.zen-library-row-progress))):is(:hover, [menu-open]) .zen-library-row-subtitle,
+  & .zen-library-routing-row:is(:hover, [menu-open]) .zen-library-routing-destination {
+    display: none !important;
+  }
+
+  /* A running download's progress is the part to read */
+  & .zen-library-row:has(.zen-library-row-progress) .zen-library-row-subtitle {
+    max-width: 60% !important;
+  }
+
+  /* Just the site, with the script (see showLibrarySites) */
+  & .zen-library-visit-url[zc-site] {
+    font-size: 0 !important;
+
+    &::before {
+      content: attr(zc-site);
+      font-size: 11.5px;
+    }
+  }
+
+  & zen-library-history-section .zen-library-row {
+    gap: 10px !important;
+    padding: 0 8px !important;
+    contain-intrinsic-size: auto 32px !important;
+  }
+
+  & zen-library-downloads-section .zen-library-row {
+    gap: 10px !important;
+    padding: 0 10px !important;
+    contain-intrinsic-size: auto 40px !important;
+  }
+
+  & .zen-library-routing-row {
+    padding: 0 8px !important;
+    contain-intrinsic-size: auto 36px !important;
+
+    & .zen-library-routing-match {
+      font-weight: 400 !important;
+      color: var(--zc-muted) !important;
+    }
+
+    & .zen-library-routing-line:first-child {
+      flex: 1 !important;
+    }
+
+    & .zen-library-routing-destination {
+      flex: 0 1 auto !important;
+      max-width: 45% !important;
+      padding: 0 !important;
+      color: var(--zc-muted) !important;
+      opacity: 1 !important;
+    }
   }
 }
 

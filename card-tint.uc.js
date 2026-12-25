@@ -228,6 +228,83 @@
     }
   }
 
+  // ---- Library names and sites ----
+  // The Library's section rail and filter button show only icons, so
+  // their names (still there, hidden) appear as tooltips. A row's
+  // tooltip has what its one line leaves out: the full title, the
+  // address, the date. The script opens the tooltip itself: these are
+  // HTML elements, which the window's own tooltips don't reliably cover.
+  const LIBRARY_TOOLTIP_DELAY = 500;
+  let libraryTooltip = null;
+  let libraryTooltipItem = null;
+  let libraryTooltipTimer = 0;
+
+  function libraryTooltipText(item) {
+    if (item.classList.contains("zen-library-row")) {
+      const parts = item.querySelectorAll(
+        ".zen-library-row-title, .zen-library-visit-url, .zen-library-visit-date, .zen-library-download-status, .zen-library-download-url, .zen-library-routing-line"
+      );
+      return Array.from(parts, part => part.textContent.trim().replace(/\s+/g, " "))
+        .filter(Boolean)
+        .join("\n");
+    }
+    return item.querySelector("label, span")?.textContent.trim();
+  }
+
+  function hideLibraryTooltip() {
+    clearTimeout(libraryTooltipTimer);
+    libraryTooltipItem = null;
+    libraryTooltip?.hidePopup();
+  }
+
+  function onLibraryMouseOver(event) {
+    // A row's buttons have tooltips of their own
+    const onButton = event.target.closest?.(".zen-library-row-actions, .zen-library-tab-toggle");
+    const item = !onButton && event.target.closest?.(
+      ".zen-library-tab, .zen-library-section:not([data-section='space-routing']) .zen-library-filter-button, :is(zen-library-history-section, zen-library-downloads-section, zen-library-space-routing-section) .zen-library-row"
+    );
+    if (item && item === libraryTooltipItem) {
+      return;
+    }
+    hideLibraryTooltip();
+    if (!item) {
+      return;
+    }
+    libraryTooltipItem = item;
+    libraryTooltipTimer = setTimeout(timed("Library tooltip", () => {
+      const label = item.isConnected && item.matches(":hover") && libraryTooltipText(item);
+      if (!label) {
+        return;
+      }
+      if (!libraryTooltip) {
+        libraryTooltip = document.createXULElement("tooltip");
+        libraryTooltip.id = "zc-library-tooltip";
+        document.getElementById("mainPopupSet").append(libraryTooltip);
+      }
+      libraryTooltip.setAttribute("label", label);
+      const inRail = item.classList.contains("zen-library-tab");
+      libraryTooltip.openPopup(item, {
+        position: inRail ? "end_before" : "after_start",
+        x: inRail ? 6 : 0,
+        y: 4,
+      });
+    }), LIBRARY_TOOLTIP_DELAY);
+  }
+
+  // A history row is one line, with room for the site but not the whole
+  // address. chrome.css draws [zc-site] in the address's place, as Zen's
+  // own text belongs to its template and would break if it was changed.
+  function showLibrarySites() {
+    for (const url of document.querySelectorAll("zen-library .zen-library-visit-url")) {
+      const site = url.textContent.trim().split("/")[0];
+      if (site && url.getAttribute("zc-site") !== site) {
+        url.setAttribute("zc-site", site);
+      }
+    }
+  }
+
+  const librarySitesObserver = new MutationObserver(timed("Library sites", showLibrarySites));
+
   const libraryFadeObserver = new MutationObserver(timed("Library fade", syncLibraryFade));
 
   // ---- No address bar focus at startup ----
@@ -681,6 +758,14 @@
 
     libraryFadeObserver.observe(gNavToolbox, { attributes: true, attributeFilter: ["style"] });
     root.setAttribute("zc-library-fade", "true");
+    const library = document.querySelector("zen-library");
+    if (library) {
+      library.addEventListener("mouseover", onLibraryMouseOver);
+      for (const type of ["mouseleave", "mousedown", "wheel"]) {
+        library.addEventListener(type, hideLibraryTooltip, { passive: true });
+      }
+      librarySitesObserver.observe(library, { childList: true, characterData: true, subtree: true });
+    }
 
     // Capturing, so it runs before Customize mode's own dragstart handler
     window.addEventListener("dragstart", onCustomizeDragStart, true);
@@ -734,6 +819,8 @@
       "unload",
       () => {
         libraryFadeObserver.disconnect();
+        librarySitesObserver.disconnect();
+        hideLibraryTooltip();
         window.removeEventListener("dragstart", onCustomizeDragStart, true);
         for (const type of ["dragenter", "dragover", "drop"]) {
           window.removeEventListener(type, onCustomizeDragOver, true);

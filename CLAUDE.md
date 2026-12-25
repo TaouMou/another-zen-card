@@ -38,6 +38,7 @@ A solid theme for Zen Browser (see-through only with the optional soft window ba
 
 Zen's source (`zen-browser/desktop`) is the reference: check selectors there before relying on them.
 
+- Library (`zen-library`, light DOM, HTML elements drawn by Lit; source in `moz-src/zen/library/`, styles in `zen-library.css`): the rail's width is `--zen-library-side-min-width`, which the Spaces section also measures. Rows have `contain: strict`, so their height is `contain-intrinsic-size` plus padding. Icon colors are `--zen-library-tab-icon-stroke`/`-fill` (Zen 1.28 renamed them). Never change text Lit owns: the script adds `[zc-site]` for chrome.css to draw. The rail and row tooltips are the script's own `#zc-library-tooltip`; the window's tooltips can't be triggered in the nested test setup, so `title` was never confirmed to work there.
 - Little window (`:root[zen-little-window]`, `zen-little-window.css`): Zen hides the sidebar and sets `--zen-element-separation` to about 0; the theme restores 8px. The script leaves the window buttons in `#nav-bar` there (the sidebar it moves them to is hidden). Opened without a page it is only an address bar (`[zen-little-window-urlbar-only]`), sized by Zen from `#urlbar`'s height, and it closes when it loses focus.
 
 ## Pitfalls already hit
