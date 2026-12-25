@@ -111,12 +111,6 @@
     "defaultValue": false
   },
   {
-    "property": "mod.zencard.menublur",
-    "label": "Blurred menus",
-    "type": "checkbox",
-    "defaultValue": false
-  },
-  {
     "property": "mod.zencard.font",
     "label": "Font",
     "type": "dropdown",
