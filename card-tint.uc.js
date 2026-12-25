@@ -92,10 +92,11 @@
   // The sidebar is opening or closing (see below), which moves the field
   let gliding = false;
 
-  function centerUrlbar() {
+  // The offset now applied and the one it should have
+  function measureUrlbarShift() {
     const tabbox = document.getElementById("tabbrowser-tabbox");
-    if (!urlbarContainer?.isConnected || !tabbox || gliding) {
-      return;
+    if (!urlbarContainer?.isConnected || !tabbox) {
+      return null;
     }
     const applied = parseFloat(getComputedStyle(urlbarContainer).left) || 0;
     const box = urlbarContainer.getBoundingClientRect();
@@ -126,8 +127,13 @@
       const highest = Math.max(0, roomRight - URLBAR_SHIFT_CLEARANCE);
       shift = Math.round(Math.min(highest, Math.max(lowest, shift)));
     }
-    if (Math.round(applied) !== shift) {
-      urlbarContainer.style.setProperty(URLBAR_SHIFT, `${shift}px`);
+    return { applied, shift };
+  }
+
+  function centerUrlbar() {
+    const measured = gliding ? null : measureUrlbarShift();
+    if (measured && Math.round(measured.applied) !== measured.shift) {
+      urlbarContainer.style.setProperty(URLBAR_SHIFT, `${measured.shift}px`);
     }
   }
 
@@ -444,26 +450,31 @@
   // items when a toolbar is right-clicked), which can leave two
   // separators in a row, or one at either end. Their handlers run on the
   // popup itself, before this one; mark the leftovers for chrome.css.
+  // Reading an item's style is slow before the menu shows (the page's
+  // menu has some 90 items), so this reads only what decides: one shown
+  // item is enough for a group.
   function tidySeparators(popup) {
-    const items = [...popup.children];
-    for (const item of items) {
-      if (item.localName == "menuseparator") {
-        item.removeAttribute("zc-redundant");
-      }
-    }
-    let previous = null;
-    for (const item of items) {
-      if (item.hidden || getComputedStyle(item).display == "none") {
+    const shown = item => getComputedStyle(item).display != "none";
+    let separator = null;
+    let groupShown = false;
+    for (const item of popup.children) {
+      if (item.localName != "menuseparator") {
+        groupShown ||= !item.hidden && shown(item);
         continue;
       }
-      if (item.localName == "menuseparator" && (!previous || previous.localName == "menuseparator")) {
+      item.removeAttribute("zc-redundant");
+      if (item.hidden) {
+        continue;
+      }
+      if (!groupShown) {
         item.setAttribute("zc-redundant", "true");
-        continue;
+      } else if (shown(item)) {
+        separator = item;
+        groupShown = false;
       }
-      previous = item;
     }
-    if (previous?.localName == "menuseparator") {
-      previous.setAttribute("zc-redundant", "true");
+    if (!groupShown) {
+      separator?.setAttribute("zc-redundant", "true");
     }
   }
 
@@ -487,14 +498,24 @@
 
   const isPopup = element => element.localName == "menupopup" || element.localName == "panel";
 
+  // The frame inside the popup, which is what moves. Everything is set on
+  // it: on the popup, every item in it inherited the change and was
+  // styled again on each opening.
+  const growFrame = popup =>
+    popup.shadowRoot?.querySelector('.menupopup-arrowscrollbox, slot[part="content"]');
+
   // A closed popup keeps its finished animation; another name restarts it
   const onPopupOpening = timed("menu animation", event => {
     if (isPopup(event.target)) {
-      event.target.toggleAttribute("zc-grow-again");
+      growFrame(event.target)?.toggleAttribute("zc-grow-again");
     }
   });
 
   function placeGrowth(popup) {
+    const frame = growFrame(popup);
+    if (!frame) {
+      return;
+    }
     const box = popup.getOuterScreenRect();
     const anchor = popup.parentNode?.localName == "menu" ? popup.parentNode : popup.anchorNode;
     let from = pointer;
@@ -503,13 +524,13 @@
       from = { x: anchor.screenX + rect.width / 2, y: anchor.screenY + rect.height / 2 };
     }
     if (!from || !box.width || !box.height) {
-      popup.style.removeProperty("--zc-grow-x");
-      popup.style.removeProperty("--zc-grow-y");
+      frame.style.removeProperty("--zc-grow-x");
+      frame.style.removeProperty("--zc-grow-y");
       return;
     }
     const percent = (at, start, size) => `${Math.round(Math.min(Math.max((at - start) / size, 0), 1) * 100)}%`;
-    popup.style.setProperty("--zc-grow-x", percent(from.x, box.left, box.width));
-    popup.style.setProperty("--zc-grow-y", percent(from.y, box.top, box.height));
+    frame.style.setProperty("--zc-grow-x", percent(from.x, box.left, box.width));
+    frame.style.setProperty("--zc-grow-y", percent(from.y, box.top, box.height));
   }
 
   // On Wayland the desktop places the popup, and its answer can come a
@@ -637,18 +658,56 @@
     document.getElementById("zen-main-app-wrapper").setAttribute("zen-compact-mode", compact);
     root.setAttribute("zen-compact-mode", compact);
     placeWindowButtons();
-    if (urlbarContainer && navBar) {
-      centerUrlbar();
-    }
   }
 
-  function measureGlide(page, items) {
+  // Where everything is in the current layout. Each layout measured is a
+  // full one for the window (some 10 ms with many tabs), so the field's
+  // centering is worked out here instead of applied and measured again.
+  function measureGlide(items) {
     const rect = element => {
       const { left, width } = element.getBoundingClientRect();
       return { left, width, middle: left + width / 2 };
     };
-    return { page: rect(page), sidebar: rect(gNavToolbox), items: items.map(rect) };
+    const measured = {
+      page: rect(document.getElementById("tabbrowser-tabpanels")),
+      sidebar: rect(gNavToolbox),
+      items: new Map(items.map(item => [item, rect(item)])),
+    };
+    const field = measured.items.get(urlbarContainer);
+    const offset = field?.width ? measureUrlbarShift() : null;
+    if (offset) {
+      field.left += offset.shift - offset.applied;
+      field.middle += offset.shift - offset.applied;
+      measured.shift = offset.shift;
+    }
+    return measured;
   }
+
+  const buttonsStayInToolbar = manager =>
+    // Only macOS-style buttons, on the left, are in a docked sidebar
+    manager.sidebarIsOnRight || root.getAttribute("zen-window-buttons-reversed") !== "true";
+
+  // The layout the glide leaves, taken before Zen changes anything: it's
+  // on screen, so measuring it costs nothing.
+  let glideStart = null;
+
+  // Switching the window between docked and compact restyles all of it
+  // (some 20 ms), and measuring both ends took two switches before
+  // anything moved. The two layouts are the same as last time unless the
+  // window, the sidebar or the toolbar's items changed size, so the last
+  // pair is kept: { docked, away, gap }, with what each looked like.
+  let glideLayouts = null;
+
+  const glideKey = layout =>
+    JSON.stringify([
+      window.innerWidth,
+      gNavToolbox.style.width,
+      root.getAttribute("zen-sidebar-expanded"),
+      root.getAttribute("zen-right-side"),
+      layout.page,
+      layout.shift,
+      ...[...layout.items].flatMap(([item, { left, width }]) => [item.id, Math.round(left), Math.round(width)]),
+    ]);
 
   // Closing gives the page its full width first, and Firefox shows no new
   // frame until the page has drawn itself at that size: on a real page
@@ -676,8 +735,7 @@
   async function glideSidebar(manager, closing) {
     const page = document.getElementById("tabbrowser-tabpanels");
     const sidebar = gNavToolbox;
-    // Only macOS-style buttons, on the left, are in a docked sidebar
-    const buttonsInToolbar = manager.sidebarIsOnRight || root.getAttribute("zen-window-buttons-reversed") !== "true";
+    const buttonsInToolbar = buttonsStayInToolbar(manager);
     const items = glideItems(buttonsInToolbar);
     const onRight = manager.sidebarIsOnRight;
     const animations = [];
@@ -701,25 +759,44 @@
       // taking no room. Zen's button group is in the toolbar in compact
       // mode and in the expanded sidebar otherwise, and Zen has only
       // arranged one of the two yet.
-      setCompact(true);
-      const away = measureGlide(page, items);
-      if (topButtonsNext !== undefined) {
-        titlebar.parentNode.moveBefore(topButtons, titlebar);
+      const dockLayout = () => {
+        if (topButtonsNext !== undefined) {
+          titlebar.parentNode.moveBefore(topButtons, titlebar);
+        }
+        setCompact(false);
+      };
+      const start = glideStart;
+      glideStart = null;
+      const known =
+        start && glideKey(start) === (closing ? glideLayouts?.dockedKey : glideLayouts?.awayKey) ? glideLayouts : null;
+      let { docked, away, gap } = known ?? {};
+      if (known) {
+        dockLayout();
+      } else {
+        if (!closing && start) {
+          away = start;
+        } else {
+          away = measureGlide(items);
+        }
+        dockLayout();
+        docked = closing && start ? start : measureGlide(items);
+        gap = parseFloat(getComputedStyle(sidebar)[onRight ? "marginLeft" : "marginRight"]) || 0;
+        glideLayouts = { docked, away, gap, dockedKey: glideKey(docked), awayKey: glideKey(away) };
       }
-      setCompact(false);
-      const docked = measureGlide(page, items);
       const room = away.page.width - docked.page.width;
       // Zen's styles hold back the compact layout while this is set, so
       // only after measuring it
       root.setAttribute("zen-compact-animating", "true");
-      const gap = parseFloat(getComputedStyle(sidebar)[onRight ? "marginLeft" : "marginRight"]) || 0;
       sidebar.style.setProperty("--zc-glide-margin", `${gap - room}px`);
       sidebar.setAttribute("zc-gliding", onRight ? "right" : "left");
-      if (urlbarContainer && navBar) {
-        centerUrlbar();
-      }
       gliding = true;
-      const now = measureGlide(page, items);
+      const now = measureGlide(items);
+      // What's not in one of the layouts stays where it is
+      const missing = { left: 0, width: 0, middle: 0 };
+      const at = (layout, item) => layout.items.get(item) ?? missing;
+      if (now.shift !== undefined) {
+        urlbarContainer.style.setProperty(URLBAR_SHIFT, `${now.shift}px`);
+      }
 
       const play = (element, dockedFrame, awayFrame, timing) => {
         const frames = closing ? [dockedFrame, awayFrame] : [awayFrame, dockedFrame];
@@ -734,24 +811,22 @@
         { transform: shift(away.page.middle - now.page.middle), clipPath: "inset(0 0px round var(--zc-radius))" },
         GLIDE
       );
-      items.forEach((item, i) => {
-        if (now.items[i].width) {
-          play(
-            item,
-            { transform: shift(docked.items[i].middle - now.items[i].middle) },
-            // An item can be missing from one of the two layouts
-            { transform: shift(away.items[i].width ? away.items[i].middle - now.items[i].middle : 0) },
-            GLIDE
-          );
+      for (const item of items) {
+        if (at(now, item).width) {
+          const from = layout => ({
+            transform: shift(at(layout, item).width ? at(layout, item).middle - at(now, item).middle : 0),
+          });
+          play(item, from(docked), from(away), GLIDE);
         }
-      });
+      }
       // The field's width follows the page's; chrome.css reads the variable
-      const field = items.indexOf(urlbarContainer);
-      if (field >= 0 && docked.items[field].width && away.items[field].width) {
+      const dockedField = at(docked, urlbarContainer).width;
+      const awayField = at(away, urlbarContainer).width;
+      if (dockedField && awayField) {
         play(
           urlbarContainer,
-          { "--zc-glide-field": `${docked.items[field].width}px` },
-          { "--zc-glide-field": `${away.items[field].width}px` },
+          { "--zc-glide-field": `${dockedField}px` },
+          { "--zc-glide-field": `${awayField}px` },
           GLIDE
         );
         navBar.setAttribute("zc-gliding", "true");
@@ -782,6 +857,9 @@
       navBar.moveBefore(topButtons, topButtonsNext);
     }
     setCompact(closing);
+    if (urlbarContainer && navBar) {
+      centerUrlbar();
+    }
     animations.forEach(animation => animation.cancel());
     root.removeAttribute("zen-compact-animating");
     // Let the sidebar land hidden before its transitions come back
@@ -807,9 +885,20 @@
     if (typeof manager?.animateCompactMode !== "function") {
       return;
     }
+    if (typeof manager._updateEvent === "function") {
+      const originalUpdate = manager._updateEvent;
+      manager._updateEvent = function (...args) {
+        glideStart = canGlide(this) ? measureGlide(glideItems(buttonsStayInToolbar(this))) : null;
+        return originalUpdate.apply(this, args);
+      };
+    }
     originalAnimateCompactMode = manager.animateCompactMode;
     manager.animateCompactMode = timed("sidebar", function (closing) {
-      return canGlide(this) ? glideSidebar(this, closing) : originalAnimateCompactMode.call(this, closing);
+      if (canGlide(this)) {
+        return glideSidebar(this, closing);
+      }
+      glideStart = null;
+      return originalAnimateCompactMode.call(this, closing);
     });
   }
 

@@ -3314,6 +3314,18 @@ slot[part="content"]:only-child {
   }
 }
 
+/* Set by the script on the frame. Not inherited, so placing it doesn't
+   restyle everything in the popup. */
+@property --zc-grow-x {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --zc-grow-y {
+  syntax: "*";
+  inherits: false;
+}
+
 @media not (-moz-platform: macos) {
   :root:not([zen-private-window="true"]) :is(menupopup, panel[type="arrow"]:not(#feature-callout)):not([animate="cancel"]) {
     opacity: 1 !important;
@@ -3326,16 +3338,18 @@ slot[part="content"]:only-child {
   @media not (-moz-platform: macos) {
     :root:not([zen-private-window="true"]) :is(menupopup, panel[type="arrow"]:not(#feature-callout)) {
       --zc-grow: zc-grow 140ms cubic-bezier(0.2, 0, 0, 1);
-
-      &[zc-grow-again] {
-        --zc-grow: zc-grow-again 140ms cubic-bezier(0.2, 0, 0, 1);
-      }
+      --zc-grow-again: zc-grow-again 140ms cubic-bezier(0.2, 0, 0, 1);
     }
 
     .menupopup-arrowscrollbox,
     slot[part="content"]:only-child {
       animation: var(--zc-grow, none) !important;
       transform-origin: var(--zc-grow-x, var(--panel-animation-origin-x, 0%)) var(--zc-grow-y, var(--panel-animation-origin-y, 0%)) !important;
+    }
+
+    .menupopup-arrowscrollbox[zc-grow-again],
+    slot[part="content"][zc-grow-again]:only-child {
+      animation: var(--zc-grow-again, none) !important;
     }
   }
 
