@@ -4,7 +4,7 @@
 //                 middle of the page, cross-fades the Library, moves the window buttons into the sidebar, shows Customize
 //                 Toolbar in the current layout, opens extension popups from the
 //                 Extensions button, themes the settings dialogs, can open settings
-//                 in a tab, and leaves the address bar unfocused at startup.
+//                 in a tab, sets where menus grow from, and leaves the address bar unfocused at startup.
 // @include        main
 // ==/UserScript==
 
@@ -362,6 +362,55 @@
     }
   });
 
+  // ---- Where menus and panels grow from ----
+  // chrome.css grows them from --zc-grow-x/y, a point in the popup: the
+  // button or item they belong to, or the pointer for a right-click. The
+  // nearest point of the popup, so one that opened upwards or to the left
+  // grows that way too. Its place is only known once it's on screen,
+  // when the animation has just begun and is still nearly invisible.
+  let pointer = null;
+
+  const onPointerDown = event => {
+    pointer = { x: event.screenX, y: event.screenY };
+  };
+
+  const isPopup = element => element.localName == "menupopup" || element.localName == "panel";
+
+  // A closed popup keeps its finished animation; another name restarts it
+  const onPopupOpening = timed("menu animation", event => {
+    if (isPopup(event.target)) {
+      event.target.toggleAttribute("zc-grow-again");
+    }
+  });
+
+  function placeGrowth(popup) {
+    const box = popup.getOuterScreenRect();
+    const anchor = popup.parentNode?.localName == "menu" ? popup.parentNode : popup.anchorNode;
+    let from = pointer;
+    if (anchor?.isConnected) {
+      const rect = anchor.getBoundingClientRect();
+      from = { x: anchor.screenX + rect.width / 2, y: anchor.screenY + rect.height / 2 };
+    }
+    if (!from || !box.width || !box.height) {
+      popup.style.removeProperty("--zc-grow-x");
+      popup.style.removeProperty("--zc-grow-y");
+      return;
+    }
+    const percent = (at, start, size) => `${Math.round(Math.min(Math.max((at - start) / size, 0), 1) * 100)}%`;
+    popup.style.setProperty("--zc-grow-x", percent(from.x, box.left, box.width));
+    popup.style.setProperty("--zc-grow-y", percent(from.y, box.top, box.height));
+  }
+
+  // On Wayland the desktop places the popup, and its answer can come a
+  // frame later, so look twice.
+  const onPopupShown = timed("menu animation", event => {
+    const popup = event.target;
+    if (isPopup(popup)) {
+      placeGrowth(popup);
+      requestAnimationFrame(timed("menu animation", () => placeGrowth(popup)));
+    }
+  });
+
   // ---- Window buttons in the sidebar ----
   // Zen puts the window buttons at the end of the top toolbar, or in a
   // strip above the page in the sidebar-only layout. Move them to the
@@ -608,6 +657,9 @@
       window.addEventListener(type, onCustomizeDragOver, true);
     }
     window.addEventListener("popupshowing", onPopupShowing);
+    window.addEventListener("popupshowing", onPopupOpening);
+    window.addEventListener("popupshown", onPopupShown);
+    window.addEventListener("mousedown", onPointerDown, true);
     window.addEventListener("customizationready", onCustomizationReady);
     window.addEventListener("customizationending", onCustomizationEnding);
     gBrowser.tabContainer.addEventListener("mousedown", onCloseMarkMouseDown, true);
@@ -652,6 +704,9 @@
           window.removeEventListener(type, onCustomizeDragOver, true);
         }
         window.removeEventListener("popupshowing", onPopupShowing);
+        window.removeEventListener("popupshowing", onPopupOpening);
+        window.removeEventListener("popupshown", onPopupShown);
+        window.removeEventListener("mousedown", onPointerDown, true);
         window.removeEventListener("customizationready", onCustomizationReady);
         window.removeEventListener("customizationending", onCustomizationEnding);
         gBrowser.tabContainer.removeEventListener("mousedown", onCloseMarkMouseDown, true);

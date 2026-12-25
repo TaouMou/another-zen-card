@@ -195,5 +195,11 @@
     "label": "Open settings in a tab",
     "type": "checkbox",
     "defaultValue": false
+  },
+  {
+    "property": "mod.zencard.noanimations",
+    "label": "Turn off animations",
+    "type": "checkbox",
+    "defaultValue": false
   }
 ]
