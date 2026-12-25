@@ -426,6 +426,11 @@
     margin-inline-end: 0 !important;
   }
 
+  /* The gap left out above is the sidebar's; the little window has none */
+  &[zen-little-window] #zen-appcontent-wrapper {
+    margin-inline: var(--zen-element-separation) !important;
+  }
+
   /* The outline is an inset shadow, not a border, so it takes no room
      from the toolbar's fixed height */
   & #zen-appcontent-navbar-wrapper {
@@ -438,13 +443,6 @@
   & #zen-tabbox-wrapper {
     margin: 0 !important;
     margin-top: var(--zc-toolbar-gap) !important;
-  }
-
-  /* Zen's little window has no gaps, so a card would press against its
-     edges: the toolbar stays a plain strip there */
-  &[zen-little-window] #zen-appcontent-navbar-wrapper {
-    background: transparent !important;
-    box-shadow: none !important;
   }
 }
 
@@ -470,6 +468,93 @@
 @media -moz-pref("mod.zencard.surface", "flat") {
   :root:not([zen-private-window="true"]) #tabbrowser-tabpanels browser[type="content"] {
     --zen-transparent-browser-background: var(--zc-page) !important;
+  }
+}
+
+/* ---- Little window ----
+   The small window Zen opens for links from other apps. Zen removes its
+   gaps; the main window's come back, so the page is a card and the
+   toolbar follows the surface style like the main window's (The card
+   section): a card in Cards, bare on the window in Flat. The "Open in"
+   button and the space label are quiet boxes, and the notice and the
+   downloads are cards like the toasts. */
+:root[zen-little-window]:not([zen-private-window="true"]) {
+  --zen-little-window-open-background: var(--zc-element) !important;
+  --zen-little-window-open-color: var(--zc-text) !important;
+  --zen-little-window-open-muted-color: var(--zc-muted) !important;
+  --zen-little-window-open-space-color: var(--zc-text) !important;
+  --zen-little-window-open-shortcut-color: var(--zc-muted) !important;
+  --zen-little-window-open-shortcut-background: color-mix(in srgb, var(--zc-text) 8%, transparent) !important;
+
+  /* The bar-only window (opened without a page) is exactly as big as its
+     address bar, so it keeps Zen's sizes */
+  &:not([zen-little-window-urlbar-only], [inDOMFullscreen="true"]) {
+    --zen-element-separation: 8px !important;
+    --zen-toolbar-height: 40px !important;
+  }
+
+  & #zen-little-window-open-in-space {
+    height: 30px !important;
+    border-color: var(--zc-field-line) !important;
+    border-radius: 8px !important;
+    corner-shape: round !important;
+
+    & > :last-child {
+      border-inline-start-color: color-mix(in srgb, var(--zc-text) 10%, transparent) !important;
+    }
+  }
+
+  & #zen-little-window-open-shortcut {
+    border-radius: 5px !important;
+    corner-shape: round !important;
+  }
+
+  & #zen-little-window-container {
+    background: var(--zc-element) !important;
+    border-radius: 5px !important;
+
+    &:hover {
+      background: var(--zc-element-hover) !important;
+    }
+  }
+
+  & :is(#zen-little-window-intro, .zen-little-window-download) {
+    background: var(--zc-surface) !important;
+    color: var(--zc-text) !important;
+    border: 1px solid var(--zc-line) !important;
+    border-radius: var(--zc-radius) !important;
+    corner-shape: round !important;
+    box-shadow: 0 6px 18px var(--zc-float-shadow) !important;
+  }
+
+  & #zen-little-window-intro-title {
+    color: var(--zc-tint-text) !important;
+  }
+
+  & :is(#zen-little-window-intro-description, .zen-little-window-download-status, .zen-little-window-download-source) {
+    color: var(--zc-muted) !important;
+    opacity: 1 !important;
+  }
+
+  /* The bar-only window is the address bar, so it takes the page color
+     and a thin outline, and the window's own corners (GTK's on Linux; the
+     system rounds it elsewhere) instead of the floating address bar's
+     corners, outline and dimming shadow */
+  &[zen-little-window-urlbar-only] #urlbar:is(#urlbar, [open][zen-floating-urlbar="true"]) {
+    &,
+    & > .urlbar-background {
+      border-radius: 0 !important;
+
+      @media (-moz-gtk-csd-transparency-available) {
+        border-radius: env(-moz-gtk-csd-titlebar-radius) !important;
+      }
+    }
+
+    & > .urlbar-background {
+      background-color: var(--zc-page) !important;
+      outline: none !important;
+      box-shadow: inset 0 0 0 1px var(--zc-line-strong) !important;
+    }
   }
 }
 

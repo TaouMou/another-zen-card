@@ -20,7 +20,7 @@ A solid theme for Zen Browser (see-through only with the optional soft window ba
 
 ## Surface styles
 
-- `mod.zencard.surface` is `cards` (default) or `flat`. What differs is in the "Surface roles" variables (`--zc-dock`, `--zc-selected`, `--zc-field`...); use those in rules for the docked sidebar, the top toolbar (it always matches the sidebar: a solid card in Cards, bare in Flat and in Zen's little window), selected items and quiet fields, and the palette directly for anything that looks the same in both. Both styles use the same palette.
+- `mod.zencard.surface` is `cards` (default) or `flat`. What differs is in the "Surface roles" variables (`--zc-dock`, `--zc-selected`, `--zc-field`...); use those in rules for the docked sidebar, the top toolbar (it always matches the sidebar: a solid card in Cards, bare in Flat), selected items and quiet fields, and the palette directly for anything that looks the same in both. Both styles use the same palette.
 - Floating cards (compact mode) are the page color in both styles, so Flat's page-colored selection is switched back to the Cards colors on the floating `#navigator-toolbox`.
 - `mod.zencard.softbackground` only changes the window's background; cards stay solid. It shows the desktop where Zen can blur it (`-moz-windows-mica`, macOS). Zen 1.27.1b has no KWin blur protocol, so on Linux the desktop shows through sharp, and only with `zen.widget.linux.transparency` on (Zen makes the window see-through under that pref). A KWin force-blur add-on can blur it. The frame color covers it at 85% in both styles, so Flat's tabs stay readable either way. On Windows Zen already asks for Acrylic, the taskbar's material (its default for Firefox's `widget.windows.mica.toplevel-backdrop` is 2), which is lighter than the taskbar; an unfocused window loses the see-through, so compare screenshots with Zen focused. Covering less of it with the plain frame color only makes the window lighter (65% looked washed out). In dark mode there the window is 70% of a darker frame color (62% frame, the rest black), measured with Zen focused to match the taskbar's brightness and how much color it lets through; light mode keeps 85% of the frame color. Everything else gets a gradient of the frame color.
 
@@ -36,8 +36,11 @@ A solid theme for Zen Browser (see-through only with the optional soft window ba
 
 Zen's source (`zen-browser/desktop`) is the reference: check selectors there before relying on them.
 
+- Little window (`:root[zen-little-window]`, `zen-little-window.css`): Zen hides the sidebar and sets `--zen-element-separation` to about 0; the theme restores 8px. The script leaves the window buttons in `#nav-bar` there (the sidebar it moves them to is hidden). Opened without a page it is only an address bar (`[zen-little-window-urlbar-only]`), sized by Zen from `#urlbar`'s height, and it closes when it loses focus.
+
 ## Pitfalls already hit
 
+- Testing: never launch a test instance from the installed Zen folder, as a waiting update gets installed under the user's open browser. Copy the folder, add `distribution/policies.json` with `DisableAppUpdate`, and use a throwaway profile (`--headless --no-remote --marionette`, `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1`).
 - `browser.drawSnapshot` flushes the page's layout first; on a page still loading, that starts layout before its stylesheets arrive and the page shows unstyled for a moment. Don't snapshot pages from the chrome while `browser.webProgress.isLoadingDocument` (the removed site tint ran into this).
 - Variables like `--toolbar-field-color` resolve on `:root`, so recoloring part of the toolbar means redeclaring them there.
 - With `layout.css.corner-shape.enabled`, Zen gives every element squircle corners; anything along a card edge needs `corner-shape: round`, and children inside a 1px border need `radius - 1px`.

@@ -10,6 +10,7 @@ A solid theme for [Zen Browser](https://zen-browser.app).
 - **Centered address bar**: just the domain in the middle of the toolbar, in the same quiet field as the sidebar's address bar, brightening on hover (the domain-only part uses the script). A boxed version and Zen's full-width bar are also available
 - **Window buttons in the sidebar**: minimize, maximize and close become three small dots at the start of the sidebar's top row, or stacked at the top of a collapsed sidebar (Windows and Linux, sidebar on the left; uses the script)
 - **Customize Toolbar in your layout**: in the sidebar-only layout, Customize shows the toolbar where Zen puts it, in the sidebar; with the sidebar collapsed, the sidebar stays narrow (the script)
+- **Little window**: the small window Zen opens for links follows the surface style too, with the same gaps, page card and quiet buttons
 - **Compact mode**: whatever Zen hides (the sidebar, the toolbar or both) comes back as a floating card lined up with the page card, fading in with a short slide; a faint mark at the window's edge shows where the hidden sidebar is, and the address bar no longer takes focus at startup (the script)
 - **Four active tab styles**, all see-through so they suit the soft window background: Soft (gray), Accent (accent tint), Bright (frosted) and Bar (Soft with a small accent bar)
 - **Ghost tabs**: tabs that aren't loaded yet are faded and grey

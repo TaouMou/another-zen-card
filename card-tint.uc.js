@@ -371,14 +371,16 @@
   // :root so chrome.css can close the emptied strip. Zen puts them back
   // whenever it rebuilds the layout, so watch for that. Only for a left
   // sidebar with the buttons on the right (Windows), outside compact
-  // mode; private windows keep Zen's layout.
+  // mode; private windows keep Zen's layout, and so does the little
+  // window, whose sidebar is hidden.
   let windowButtonsHome = null;
 
   const controlsInSidebar = () =>
     root.getAttribute("zen-compact-mode") !== "true" &&
     root.getAttribute("zen-right-side") !== "true" &&
     root.getAttribute("zen-window-buttons-reversed") !== "true" &&
-    root.getAttribute("zen-private-window") !== "true";
+    root.getAttribute("zen-private-window") !== "true" &&
+    !root.hasAttribute("zen-little-window");
 
   function placeWindowButtons() {
     const buttons = window.gZenVerticalTabsManager?.actualWindowButtons;
