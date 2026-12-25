@@ -2,7 +2,7 @@
 // @name           Another Zen Card
 // @description    Shows only the domain in the centered address bar and keeps it over the
 //                 middle of the page, cross-fades the Library, glides the sidebar open and closed, moves the
-//                 window buttons into the sidebar, shows Customize
+//                 window buttons into the sidebar when there is no top toolbar, shows Customize
 //                 Toolbar in the current layout, opens extension popups from the
 //                 Extensions button, themes the settings dialogs, can open settings
 //                 in a tab, sets where menus grow from, and leaves the address bar unfocused at startup.
@@ -523,19 +523,19 @@
   });
 
   // ---- Window buttons in the sidebar ----
-  // Zen puts the window buttons at the end of the top toolbar, or in a
-  // strip above the page in the sidebar-only layout. Move them to the
-  // start of the sidebar's top row; with the sidebar collapsed, which is
-  // too narrow for a row, stack them at the top of the sidebar instead
-  // ([zc-window-controls="stacked"]). In the sidebar-only layout, mark
-  // :root so chrome.css can close the emptied strip. Zen puts them back
-  // whenever it rebuilds the layout, so watch for that. Only for a left
-  // sidebar with the buttons on the right (Windows), outside compact
-  // mode; private windows keep Zen's layout, and so does the little
-  // window, whose sidebar is hidden.
+  // With a top toolbar Zen keeps the window buttons at its right end,
+  // whether the sidebar is open or closed, and they stay there. The
+  // sidebar-only layout has no toolbar: Zen puts them in a strip above
+  // the page. Move them to the start of the sidebar's top row instead,
+  // and mark :root so chrome.css can close the emptied strip. Zen puts
+  // them back whenever it rebuilds the layout, so watch for that. Only
+  // for a left sidebar with the buttons on the right (Windows), outside
+  // compact mode; private windows keep Zen's layout, and so does the
+  // little window, whose sidebar is hidden.
   let windowButtonsHome = null;
 
   const controlsInSidebar = () =>
+    (root.getAttribute("zen-single-toolbar") === "true" || root.getAttribute("zc-customize-layout") === "single") &&
     root.getAttribute("zen-compact-mode") !== "true" &&
     root.getAttribute("zen-right-side") !== "true" &&
     root.getAttribute("zen-window-buttons-reversed") !== "true" &&
@@ -545,9 +545,8 @@
   function placeWindowButtons() {
     const buttons = window.gZenVerticalTabsManager?.actualWindowButtons;
     const topButtons = document.getElementById("zen-sidebar-top-buttons");
-    const titlebar = document.getElementById("titlebar");
     const navBar = document.getElementById("nav-bar");
-    if (!buttons || !topButtons || !titlebar || !navBar) {
+    if (!buttons || !topButtons || !navBar) {
       return;
     }
     // In Customize Toolbar, the sidebar-only layout's toolbar is in the
@@ -555,18 +554,16 @@
     const customizeSingle = root.getAttribute("zc-customize-layout") === "single";
     const placed =
       buttons.parentElement === topButtons ||
-      buttons.parentElement === titlebar ||
       (customizeSingle && buttons.parentElement === navBar);
     if (controlsInSidebar()) {
-      const stacked = root.getAttribute("zen-sidebar-expanded") !== "true";
-      const home = customizeSingle ? navBar : stacked ? titlebar : topButtons;
+      const home = customizeSingle ? navBar : topButtons;
       if (buttons.parentElement !== home || home.firstElementChild !== buttons) {
         if (!placed) {
           windowButtonsHome = buttons.parentElement;
         }
         home.prepend(buttons);
       }
-      root.setAttribute("zc-window-controls", stacked ? "stacked" : "row");
+      root.setAttribute("zc-window-controls", "row");
       root.toggleAttribute("zc-window-dots-in-sidebar", root.getAttribute("zen-single-toolbar") === "true");
     } else {
       if (placed && windowButtonsHome) {
@@ -622,18 +619,17 @@
     );
   }
 
-  function glideItems(onRight) {
+  function glideItems(buttonsInToolbar) {
     // In the sidebar-only layout the toolbar fades with the sidebar
     if (!navBar || gNavToolbox.contains(navBar)) {
       return [];
     }
     const target = document.getElementById("nav-bar-customization-target");
     return [...navBar.children, ...(target?.children ?? [])].filter(
-      // The window buttons are in a docked left sidebar and fade with it
       item =>
         item !== target &&
         item.id !== "zen-sidebar-top-buttons" &&
-        (onRight || item !== window.gZenVerticalTabsManager?.actualWindowButtons)
+        (buttonsInToolbar || item !== window.gZenVerticalTabsManager?.actualWindowButtons)
     );
   }
 
@@ -680,7 +676,9 @@
   async function glideSidebar(manager, closing) {
     const page = document.getElementById("tabbrowser-tabpanels");
     const sidebar = gNavToolbox;
-    const items = glideItems(manager.sidebarIsOnRight);
+    // Only macOS-style buttons, on the left, are in a docked sidebar
+    const buttonsInToolbar = manager.sidebarIsOnRight || root.getAttribute("zen-window-buttons-reversed") !== "true";
+    const items = glideItems(buttonsInToolbar);
     const onRight = manager.sidebarIsOnRight;
     const animations = [];
     const titlebar = document.getElementById("titlebar");
@@ -792,7 +790,7 @@
     requestAnimationFrame(() => requestAnimationFrame(() => sidebar.style.removeProperty("transition")));
     // What moved from the sidebar to the toolbar fades in there
     if (closing) {
-      const moved = [topButtonsNext !== undefined && topButtons, !onRight && window.gZenVerticalTabsManager?.actualWindowButtons];
+      const moved = [topButtonsNext !== undefined && topButtons, !buttonsInToolbar && window.gZenVerticalTabsManager?.actualWindowButtons];
       for (const element of moved) {
         if (element && element.parentElement === navBar) {
           element.animate({ opacity: [0, 1] }, SIDEBAR_FADE_OUT);
@@ -978,7 +976,7 @@
       ],
     });
     // Where Zen puts the buttons back, and where they go
-    for (const id of ["zen-appcontent-navbar-container", "nav-bar", "zen-sidebar-top-buttons", "titlebar"]) {
+    for (const id of ["zen-appcontent-navbar-container", "nav-bar", "zen-sidebar-top-buttons"]) {
       const element = document.getElementById(id);
       if (element) {
         windowButtonsObserver.observe(element, { childList: true });

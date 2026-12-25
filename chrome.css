@@ -1070,52 +1070,11 @@
   --tab-collapsed-background-width: 38px !important;
 }
 
-/* card-tint.uc.js moves the dots to the start of the sidebar's top row.
-   With the sidebar collapsed, it stacks them at the top of the sidebar,
-   minimize first, above a line. Firefox orders the box last in whatever
+/* card-tint.uc.js moves the dots to the start of the sidebar's top row
+   in the sidebar-only layout. Firefox orders the box last in whatever
    holds it (order: 1000), so bring it first. */
-:root[zc-window-controls]:not([zen-private-window="true"]) :is(#zen-sidebar-top-buttons, #titlebar) > .titlebar-buttonbox-container {
+:root[zc-window-controls]:not([zen-private-window="true"]) #zen-sidebar-top-buttons > .titlebar-buttonbox-container {
   order: -1 !important;
-}
-
-/* The collapsed sidebar is a grid, which split its height evenly between
-   the dots and the tabs; the dots' row takes only what it needs. Zen
-   also keeps room on top for the sidebar's top row, which the dots
-   replace. */
-:root[zc-window-controls="stacked"]:not([zen-private-window="true"]) #titlebar {
-  grid-template-rows: auto 1fr !important;
-  padding-top: 0 !important;
-}
-
-:root[zc-window-controls="stacked"]:not([zen-private-window="true"]) #titlebar > .titlebar-buttonbox-container {
-  /* Zen gives the box the full height of its parent */
-  height: auto !important;
-  flex: none !important;
-  justify-self: stretch !important;
-  width: auto !important;
-  justify-content: center !important;
-  margin: 6px 6px 6px !important;
-  padding-bottom: 4px !important;
-  border-bottom: 1px solid var(--zc-line) !important;
-
-  & .titlebar-buttonbox {
-    flex-direction: column !important;
-    align-items: center !important;
-    padding-inline: 0 !important;
-  }
-
-  /* The button keeps some room beside the dot, which put the dot 5px
-     off its middle; noticeable in a column */
-  & .titlebar-button {
-    position: relative !important;
-    height: 24px !important;
-
-    &::before {
-      position: absolute !important;
-      inset: 0 !important;
-      margin: auto !important;
-    }
-  }
 }
 
 /* Sidebar-only layout: the dots join back, forward and reload in the
