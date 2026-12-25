@@ -5,7 +5,7 @@ A solid theme for [Zen Browser](https://zen-browser.app).
 - **Fixed palettes** instead of the workspace gradient: no transparency, blur, grain or gradients unless you turn on the soft window background or blurred menus
 - **Two surface styles**: Cards outlines the sidebar, the top toolbar and the page; Flat puts the sidebar straight on the window, so the page is the one bright surface
 - **Soft window background** (optional): the blurred desktop shows through on Windows 11 and macOS, in the gaps around the cards, or behind the whole sidebar and toolbar in Flat. On Linux it needs a little setup (below). Everywhere else you get a subtle gradient. The cards and the page stay solid
-- **Blurred menus** (optional, Linux): menus and panels let some of what's behind them through. They need a desktop that blurs behind menus (below)
+- **Blurred menus** (optional): on Windows 11, menus and panels get Windows' own blurred backdrop, tinted with the theme's color. On Linux they need a desktop that blurs behind menus (below). They stay solid on Windows 10 and macOS
 - **Page card**: the page is an outlined card; the top toolbar matches the sidebar, as a card of its own in Cards and straight on the window in Flat
 - **Panel sidebar**: the sidebar is its own outlined card beside the page, with a quiet space label, a segmented space switcher and plain line icons in the footer
 - **Centered address bar**: just the domain in the middle of the toolbar, in the same quiet field as the sidebar's address bar, brightening on hover (the domain-only part uses the script). A boxed version and Zen's full-width bar are also available
@@ -41,7 +41,7 @@ Each palette has a dark and a light version. By default the theme follows Zen's 
 
 To show the desktop on Linux, set `zen.widget.linux.transparency` to `true` in `about:config`, restart Zen and turn on the soft window background. Zen doesn't ask for blur on Linux, so the desktop looks sharp unless something else blurs it, such as a KWin add-on with force blur.
 
-For **Blurred menus**, the add-on also has to blur menus: in better-blur-dx, add `zen` to the window classes and turn on **Blur menus**. Without that, whatever is behind a menu shows through sharp, so leave the setting off.
+For **Blurred menus** on Linux, the add-on also has to blur menus: in better-blur-dx, add `zen` to the window classes and turn on **Blur menus**. Without that, whatever is behind a menu shows through sharp, so leave the setting off.
 
 The theme replaces the colors from Zen's theme picker, so changes made there won't show while it's on.
 
@@ -55,7 +55,7 @@ The theme replaces the colors from Zen's theme picker, so changes made there won
 | Custom palette: Light palette (Custom ignores Mode) | Off |
 | Surface | Cards |
 | Soft window background | Off |
-| Blurred menus (Linux) | Off |
+| Blurred menus | Off |
 | Active tab | Soft |
 | Address bar | Centered (domain only, in a field) |
 | Font | System |

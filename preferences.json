@@ -112,7 +112,7 @@
   },
   {
     "property": "mod.zencard.menublur",
-    "label": "Blurred menus (Linux)",
+    "label": "Blurred menus",
     "type": "checkbox",
     "defaultValue": false
   },
