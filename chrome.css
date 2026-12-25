@@ -150,6 +150,8 @@
   /* Essentials and Zen's other quiet boxes */
   --zc-element: var(--zc-surface);
   --zc-element-hover: var(--zc-raised);
+  /* Menus and panels (see-through with Blurred menus) */
+  --zc-menu: var(--zc-page);
 }
 
 @media -moz-pref("mod.zencard.surface", "flat") {
@@ -1939,6 +1941,25 @@
   }
 }
 
+/* ---- Blurred menus ----
+   Menus and panels at the window background's 85%, for desktops that blur
+   behind them. Linux only: Zen can't ask for the blur, so it takes a KWin
+   add-on set to blur menus (better-blur-dx), and nothing tells the theme
+   whether it's there, hence a setting that is off by default. Each popup
+   is a window of its own with 8px of room around the card for its shadow,
+   which would be blurred too; without the shadow the window is the card.
+   Windows' own backdrop stays off (see Context menus). */
+@media (-moz-pref("mod.zencard.menublur")) and (-moz-platform: linux) and (not (prefers-reduced-transparency: reduce)) {
+  :root:not([zen-private-window="true"]) {
+    --zc-menu: color-mix(in srgb, var(--zc-page) 85%, transparent);
+
+    & :is(menupopup, panel[type="arrow"]:not(#feature-callout)) {
+      --panel-box-shadow: none !important;
+      --panel-box-shadow-margin: 0px !important;
+    }
+  }
+}
+
 /* ---- Context menus ----
    Right-click menus and dropdowns become cards like the sidebar: the
    page color, the theme's border and corners, and tighter even padding.
@@ -1951,8 +1972,8 @@
      startup was drawn. Without it the menu window stays see-through
      until its content is ready. */
   appearance: none !important;
-  --panel-background: var(--zc-page) !important;
-  --panel-background-color: var(--zc-page) !important;
+  --panel-background: var(--zc-menu) !important;
+  --panel-background-color: var(--zc-menu) !important;
   --panel-color: var(--zc-text) !important;
   /* Firefox colors menu text with this one, set to Windows' MenuText
      (pure white); use the theme's text color like the tabs */
@@ -2111,7 +2132,7 @@ menupopup > menuseparator[zc-redundant] {
    like the menus. */
 :root:not([zen-private-window="true"]) panel[type="arrow"]:not(#feature-callout) {
   appearance: none !important;
-  --panel-background-color: var(--zc-page) !important;
+  --panel-background-color: var(--zc-menu) !important;
   --panel-border-color: var(--zc-line) !important;
   --panel-border-radius: var(--zc-radius) !important;
 }
