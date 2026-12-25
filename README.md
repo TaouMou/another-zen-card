@@ -3,9 +3,9 @@
 A solid theme for [Zen Browser](https://zen-browser.app).
 
 - **Fixed palettes** instead of the workspace gradient: no transparency, blur, grain or gradients unless you turn on the soft window background
-- **Two surface styles**: Cards outlines the sidebar and the page; Flat puts the sidebar straight on the window, so the page is the one bright surface
-- **Soft window background** (optional): the blurred desktop shows through on Windows 11 and macOS, in the gaps around the cards, or behind the whole sidebar in Flat. On Linux it needs a little setup (below). Everywhere else you get a subtle gradient. The cards and the page stay solid
-- **Page card**: the page is an outlined card; the top toolbar sits on the window's background like the sidebar
+- **Two surface styles**: Cards outlines the sidebar, the top toolbar and the page; Flat puts the sidebar straight on the window, so the page is the one bright surface
+- **Soft window background** (optional): the blurred desktop shows through on Windows 11 and macOS, in the gaps around the cards, or behind the whole sidebar and toolbar in Flat. On Linux it needs a little setup (below). Everywhere else you get a subtle gradient. The cards and the page stay solid
+- **Page card**: the page is an outlined card; the top toolbar matches the sidebar, as a card of its own in Cards and straight on the window in Flat
 - **Panel sidebar**: the sidebar is its own outlined card beside the page, with a quiet space label, a segmented space switcher and plain line icons in the footer
 - **Centered address bar**: just the domain in the middle of the toolbar, in the same quiet field as the sidebar's address bar, brightening on hover (the domain-only part uses the script). A boxed version and Zen's full-width bar are also available
 - **Window buttons in the sidebar**: minimize, maximize and close become three small dots at the start of the sidebar's top row, or stacked at the top of a collapsed sidebar (Windows and Linux, sidebar on the left; uses the script)

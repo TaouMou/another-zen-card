@@ -21,7 +21,9 @@ With both at their defaults, nothing changes from before.
 
 - Sidebar: no border or background; sits on the window frame.
 - Page: a subtle 1px border, no shadow. The gaps stay Zen's own setting.
-- Top toolbar layout: toolbar and page are one sheet, without the line between.
+- Top toolbar layout: the toolbar sits on the window frame like the sidebar, and
+  the page is a sheet of its own. In Cards the toolbar is a solid card, like the
+  sidebar (since Dec 25; 0.9.0 left it bare in both styles).
 - Selected tab ("Soft fill"): the page color with the same subtle border. The
   selected Essential and space take the page color without one. The other
   active tab styles keep their own look.
