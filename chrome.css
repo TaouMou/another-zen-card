@@ -133,7 +133,7 @@
    What differs between the Cards and Flat surface styles, named by what
    it's for. Rules that stay the same in both use the palette directly. */
 :root {
-  /* The docked sidebar, the top toolbar and the Library's rail */
+  /* The docked sidebar and the top toolbar */
   --zc-dock: var(--zc-page);
   --zc-dock-line: var(--zc-line);
   /* Between the top toolbar and the page */
@@ -1848,8 +1848,7 @@
 
 /* ---- Library pane ----
    A slim rail of small icons down the side (Zen's is a column of tall
-   buttons with labels), so the lists get the width. The rail is a card
-   like the sidebar. Icons use the text color (muted when not open)
+   buttons with labels), so the lists get the width. Icons use the text color (muted when not open)
    instead of the accent, and the open section gets the selected tab's
    fill and border. The names are hidden but kept for screen readers;
    card-tint.uc.js shows them as tooltips. Zen's icon animations and
@@ -1862,27 +1861,51 @@
     --zen-library-side-min-width: 84px !important;
   }
 
-  /* Zen gives the rail height: 100%, which pushes its bottom margin and
-     corners out of the window; letting the flex row stretch it keeps
-     them inside. */
+  /* One floating card for the rail and the list, like the sidebar in
+     compact mode: page color, with a gap around it where the window (and
+     the desktop, with the soft background) shows. Zen's box is the full
+     height of the window, so the card is the panel inside it, and the
+     box gives up its paint containment, which would cut the shadow. */
+  & zen-library {
+    contain: size layout style !important;
+    width: calc(var(--zen-library-width) + var(--zen-element-separation) + 2px) !important;
+  }
+
+  & zen-library #zen-library-panel {
+    box-sizing: border-box !important;
+    inset: var(--zen-element-separation) !important;
+    inset-inline-end: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    overflow: clip !important;
+    background: var(--zc-page) !important;
+    border: 1px solid var(--zc-line) !important;
+    border-radius: var(--zc-radius) !important;
+    corner-shape: round !important;
+    box-shadow: 0 6px 18px var(--zc-float-shadow) !important;
+  }
+
+  &[zen-right-side="true"] zen-library #zen-library-panel {
+    inset-inline: 0 var(--zen-element-separation) !important;
+  }
+
+  /* Letting the flex row stretch the rail (Zen: height 100%) */
   & zen-library #zen-library-side {
     height: auto !important;
     box-sizing: border-box !important;
     width: var(--zen-library-side-min-width) !important;
     flex: none !important;
     justify-content: flex-start !important;
-    margin: var(--zen-element-separation) !important;
-    margin-inline-end: 0 !important;
-    background: var(--zc-dock) !important;
-    border: 1px solid var(--zc-dock-line) !important;
-    border-radius: var(--zc-radius) !important;
-    corner-shape: round !important;
+    margin: 0 !important;
+    background: none !important;
+    border: none !important;
+    border-inline-end: 1px solid var(--zc-line) !important;
+    border-radius: 0 !important;
     box-shadow: none !important;
   }
 
   &[zen-right-side="true"] zen-library #zen-library-side {
-    margin-inline-start: 0 !important;
-    margin-inline-end: var(--zen-element-separation) !important;
+    border-inline: 1px solid var(--zc-line) none !important;
   }
 
   & #zen-library-sidebar-tabs {
@@ -2127,20 +2150,13 @@
 /* Opening: the Library fades in over the page instead of sliding in and
    pushing the page aside. Zen's script sets the slide and push as inline
    transforms every frame; these overrides cancel them (only the Library
-   moves the page wrapper). It needs a solid background now that it sits
-   on top of the page. card-tint.uc.js mirrors Zen's sidebar fade onto
+   moves the page wrapper). card-tint.uc.js mirrors Zen's sidebar fade onto
    --zc-library-fade, so it cross-fades with the sidebar both ways; without
    the script the Library simply appears. */
 :root:not([zen-private-window="true"]) {
   & zen-library {
     transform: none !important;
-    background: var(--zc-frame) !important;
-    border-inline-end: 1px solid var(--zc-line) !important;
-  }
-
-  &[zen-right-side="true"] zen-library {
-    border-inline-end: none !important;
-    border-inline-start: 1px solid var(--zc-line) !important;
+    background: none !important;
   }
 
   &[zc-library-fade] zen-library {
