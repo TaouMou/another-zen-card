@@ -2313,17 +2313,21 @@
   }
 }
 
-/* The space menu (the "…" beside the space's name, or a right-click on
-   it) looks like the toolbar's "…" menu, which is a panel: an icon on
-   every command, taller rows and room around them. The spaces listed in
-   it keep their own icon or emoji, and submenus stay regular menus. */
-:root:not([zen-private-window="true"]) #zenWorkspaceMoreActions {
+/* Every menu has the rows of the toolbar's "…" menu, which is a panel:
+   tall rows with room around them. Dropdown lists in dialogs are fields
+   and keep their own. On a short screen the rows are tighter, so the
+   page's long menu still fits. */
+:root:not([zen-private-window="true"]) menupopup:not(menulist > *) {
   --panel-padding: 8px 0 !important;
-  --menuitem-icon-fill: currentColor !important;
+  --zc-menu-row: 8px;
+
+  @media (max-device-height: 950px) {
+    --zc-menu-row: 5px;
+  }
 
   & > :is(menuitem, menu) {
     margin-inline: 8px !important;
-    padding: 8px !important;
+    padding: var(--zc-menu-row) 8px !important;
 
     & > .menu-icon {
       width: 18px !important;
@@ -2331,10 +2335,11 @@
       margin-inline-end: 14px !important;
     }
 
-    &:not(.zen-workspace-context-menu-item) > .menu-icon {
-      display: revert !important;
-      visibility: inherit !important;
-      content: var(--zc-menu-icon) !important;
+    /* Site and extension icons are drawn for 16px */
+    &:is([image], .bookmark-item, .menuitem-with-favicon):not([image^="chrome://browser/skin/zen-icons/"]) > .menu-icon {
+      width: 16px !important;
+      height: 16px !important;
+      margin-inline: 1px 15px !important;
     }
   }
 
@@ -2342,52 +2347,644 @@
     padding-inline: 8px !important;
   }
 
-  & > #context_zenEditWorkspace {
-    --zc-menu-icon: url("chrome://browser/skin/zen-icons/text-size.svg");
+  /* The underlined letters show only in some menus; the keys still work */
+  & > :is(menuitem, menu) > .menu-text[value][accesskey]::before {
+    content: attr(value) !important;
+  }
+}
+
+/* The right-click menus with icons below: every row keeps the icon
+   column, so the names line up whether or not a row has one. Without
+   the column Firefox shows it only beside a checkbox. */
+:root:not([zen-private-window="true"]) :is(
+  #tabContextMenu, #toolbar-context-menu, #contentAreaContextMenu, #placesContext,
+  #zenCreateNewPopup, #zenWorkspaceMoreActions, #zenFolderActions, #zenSiteDataActions,
+  #zen-split-view-layout-menu, #split-view-menu, #zen-browser-toolbar-menu, #zen-integrations-menu,
+  #open-tab-group-context-menu, #saved-tab-group-context-menu, #sidebar-context-menu,
+  #sidebar-history-context-menu, #sidebar-synced-tabs-context-menu, #sidebar-opentabs-context-menu,
+  #sidebar-bookmarks-context-menu, #customizationPanelItemContextMenu, #pageActionContextMenu,
+  #downloadsContextMenu, #SyncedTabsSidebarContext, #SyncedTabsSidebarTabsFilterContext,
+  #unified-extensions-context-menu, #userContext-indicator-menu, .search-one-offs-context-menu,
+  .textbox-contextmenu
+) {
+  --menuitem-icon-fill: currentColor !important;
+
+  & > :is(menuitem, menu):not(.zen-workspace-context-menu-item) > .menu-icon {
+    display: block !important;
   }
 
-  & > #context_zenEditWorkspaceIcon {
-    --zc-menu-icon: url("chrome://browser/skin/zen-icons/edit-theme.svg");
+  & > :is(menuitem, menu):not([image], [type], .menuitem-iconic, .menu-iconic) > .menu-icon {
+    visibility: hidden !important;
+  }
+}
+
+/* Zen can leave "Paste and Go" without a name, as a blank row */
+#paste-and-go:not([label]) {
+  display: none !important;
+}
+
+/* Their icons, nearly all from Zen's own set. An item that isn't listed here
+   (a new one, or an extension's) keeps its own icon or an empty column. */
+:root:not([zen-private-window="true"]) menupopup:not(#zc) {
+  & > :is(
+    #context_openANewTab, #toolbar-context-openANewTab, #placesContext_new\:bookmark,
+    #placesContext_createBookmark, #sidebar-bookmarks-context-add-bookmark, #context-add-engine,
+    [data-l10n-id="user-context-add-container2"], #context_moveTabToGroupNewGroup,
+    #context_addTabToGroupNewGroup
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/plus.svg") !important;
+    visibility: inherit !important;
   }
 
-  & > #context_zenChangeWorkspaceTheme {
-    --zc-menu-icon: url("chrome://browser/skin/zen-icons/palette.svg");
+  & > :is(
+    #context_duplicateTab, #context_duplicateTabs, [data-l10n-id="zen-panel-ui-workspaces-create"],
+    #context_zenFolderToSpace
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/duplicate-tab.svg") !important;
+    visibility: inherit !important;
   }
 
-  & > #context_zenWorkspacesOpenInContainerTab {
-    --zc-menu-icon: url("chrome://browser/skin/zen-icons/container-tab.svg");
+  & > :is(
+    #context-openlinkintab, #context-openlinkincurrent, #context-openlinkincontainertab,
+    #context-openframeintab, #placesContext_open, #placesContext_open\:newtab,
+    #placesContext_openContainer\:tabs, #placesContext_openLinks\:tabs,
+    #placesContext_openBookmarkContainer\:tabs, #placesContext_openBookmarkLinks\:tabs,
+    #sidebar-history-context-open-in-tab, #sidebar-history-context-open-all-in-tabs,
+    #sidebar-synced-tabs-context-open-in-tab, #sidebar-synced-tabs-context-open-all-in-tabs,
+    #sidebar-bookmarks-context-open-in-tab, #sidebar-bookmarks-context-open-all-bookmarks,
+    .search-one-offs-context-open-in-new-tab, .downloadOpenReferrerMenuItem
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/tab.svg") !important;
+    visibility: inherit !important;
   }
 
-  & > #context_zenManageWorkspaces {
-    --zc-menu-icon: url("chrome://browser/skin/zen-icons/sliders.svg");
+  & > :is(
+    #context_moveTabToNewGroup, #context_moveSplitViewToNewGroup, #context_moveTabToGroup,
+    #context_addTabToGroup, #context_selectAllTabs, #toolbar-context-selectAllTabs,
+    #context_zenUnloadAllOtherWorkspace, #context_zenChangeFolderSpace
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/selectable/layers.svg") !important;
+    visibility: inherit !important;
   }
 
-  & > #context_zenUnloadWorkspace {
-    --zc-menu-icon: url("chrome://browser/skin/zen-icons/moon-stars.svg");
+  & > :is(
+    #context_unpinTab, #context_unpinSelectedTabs, #sidebar-context-menu-unpin-extension,
+    #customizationPanelItemContextMenuUnpin, #toolbar-context-remove-from-toolbar
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/unpin.svg") !important;
+    visibility: inherit !important;
   }
 
-  & > #context_zenUnloadAllOtherWorkspace {
-    --zc-menu-icon: url("chrome://browser/skin/zen-icons/selectable/layers.svg");
+  & > :is(
+    #context_pinTab, #context_pinSelectedTabs, #customizationPanelItemContextMenuPin,
+    #toolbar-context-move-to-panel
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/pin.svg") !important;
+    visibility: inherit !important;
   }
 
-  & > #context_zenSpaceLock {
-    --zc-menu-icon: url("chrome://browser/skin/zen-icons/selectable/lock-closed.svg");
+  & > :is(
+    #context_zenSplitTabs, #context_moveTabToSplitView, #context-openlinkinsplitview,
+    #context-zenSplitLink, #context_separateSplitView,
+    [data-l10n-id="split-view-menuitem-separate-tabs"], #context_zenFolderUnpack,
+    #context_ungroupTab, #context_ungroupSplitView
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/split.svg") !important;
+    visibility: inherit !important;
   }
 
-  & > [command="cmd_zenOpenWorkspaceCreation"] {
-    --zc-menu-icon: url("chrome://browser/skin/zen-icons/duplicate-tab.svg");
+  & > :is(
+    #context_reverseSplitView, [data-l10n-id="split-view-menuitem-reverse-tabs"]
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/split-layout.svg") !important;
+    visibility: inherit !important;
   }
 
-  & > #context_zenShareWorkspace {
-    --zc-menu-icon: url("chrome://browser/skin/zen-icons/share.svg");
+  & > :is(
+    #context_reloadTab, #context_reloadSelectedTabs, #toolbar-context-reloadSelectedTab,
+    #toolbar-context-reloadSelectedTabs, #context-reloadframe, #context-reloadimage,
+    #syncedTabsRefresh, #syncedTabsRefreshFilter, [data-l10n-id="zen-integrations-menu-refresh"],
+    #context_zen-reset-pinned-tab
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/reload.svg") !important;
+    visibility: inherit !important;
   }
 
-  & > #context_zenDeleteWorkspace {
-    --zc-menu-icon: url("chrome://browser/skin/zen-icons/trash.svg");
+  & > :is(
+    #context_playTab, #context_playSelectedTabs, #context-media-play, .downloadResumeMenuItem
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/media-play.svg") !important;
+    visibility: inherit !important;
   }
 
-  & > #context_zenSpaceRoutingSettings {
-    --zc-menu-icon: url("chrome://browser/skin/zen-icons/arrow-corner-down-right.svg");
+  & > :is(
+    #context-media-pause, .downloadPauseMenuItem
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/media-pause.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context_toggleMuteTab, #context_toggleMuteSelectedTabs, #context-media-mute
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/media-mute.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context-media-unmute
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/media-unmute.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context_zen-remove-essential
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/essential-remove.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context_zen-add-essential
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/essential-add.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context_zen-edit-tab-title, #context_zenEditWorkspace, #context_zenFolderRename,
+    #placesContext_show_bookmark\:info, #placesContext_show\:info,
+    #placesContext_show_folder\:info, #sidebar-bookmarks-context-edit-bookmark
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/text-size.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context_zen-edit-tab-icon, #context_zenEditWorkspaceIcon, #context_zenFolderChangeIcon
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/edit-theme.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context_zenChangeWorkspaceTheme, #zenToolbarThemePicker
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/palette.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context_unloadTab, #context_zenUnloadWorkspace, #context_zenFolderUnloadAll
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/moon-stars.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context_askChat, #context_askChatSummarize, #context_createAITab, #context-ask-chat,
+    #context-create-aitab, #context-openlinksmartwindow
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/sparkles.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context_bookmarkTab, #context_bookmarkSelectedTabs, #toolbar-context-bookmarkSelectedTab,
+    #toolbar-context-bookmarkSelectedTabs, #context-bookmarklink, #context-bookmarkframe,
+    #sidebar-history-context-bookmark-page, #sidebar-synced-tabs-context-bookmark-tab,
+    #syncedTabsBookmarkSelected, #placesContext_showAllBookmarks
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/bookmark-hollow.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context_addNote, #context_editNote, #context-viewframeinfo, #context-viewimageinfo,
+    #context-viewimagedesc
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/selectable/page.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context_moveTabOptions, #open-tab-group-context-menu_moveToThisWindow
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/arrow-right.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context_reopenInContainer, #context_zenWorkspacesOpenInContainerTab,
+    #zen-toolbar-context-set-profile, #context-openlinkinusercontext-menu,
+    #placesContext_open\:newcontainertab, #sidebar-history-context-menu-container-tab,
+    #sidebar-synced-tabs-context-menu-container-tab,
+    #sidebar-bookmarks-context-open-in-container-tab, #syncedTabsOpenSelectedInContainerTab
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/container-tab.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context_shareSelectedTabs, #context_zenShareSplitView, #context_zenShareWorkspace,
+    #context_zenShareFolder, #open-tab-group-context-menu_share, #contentsharing_sharefolder
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/share.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context_sendTabToDevice, #context-sendlinktodevice, #context-sendpagetodevice,
+    #sidebar-opentabs-connect-another-device, #sidebar-synced-tabs-context-connect-another-device
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/send-to-device.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context_closeTab, [data-l10n-id="split-view-menuitem-close-both-tabs"], #sidebar-menu-close,
+    #sidebar-opentabs-context-close-tab, #sidebar-context-menu-close-remote-tab
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/close.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context_closeDuplicateTabs, #context_closeTabOptions
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/close-filled-round.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context_undoCloseTab, #toolbar-context-undoCloseTab, #context-undo, #context-pdfjs-undo,
+    [data-l10n-id="text-action-undo"]
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/u-turn-to-left.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    [data-l10n-id="text-action-redo"], #context-redo, #context-pdfjs-redo,
+    #context_zenSpaceRoutingSettings
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/arrow-corner-down-right.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context_zen-edit-pinned-page, #context-copylink, #context-stripOnShareLink,
+    #context-copyimage, #context-copyvideourl, #context-copyaudiourl,
+    #context-copy-link-to-highlight, #context-copy-clean-link-to-highlight, #strip-on-share,
+    #sidebar-history-context-copy-link, #sidebar-synced-tabs-context-copy-link,
+    #sidebar-opentabs-context-copy-link, #sidebar-bookmarks-context-copy-link,
+    #syncedTabsCopySelected, .downloadCopyLocationMenuItem, .zen-browser-toolbar-menu-copy
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/link.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context_fullscreenExit, #toolbar-context-full-screen-exit, #context-leave-dom-fullscreen
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/fullscreen-exit.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context-video-fullscreen
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/fullscreen.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context_openTabInWindow, #context_openTabInMiniWindow, #context-openlink, #context-openframe,
+    #context-showonlythisframe, #context-use-mini-window, #placesContext_open\:newwindow,
+    #sidebar-history-context-open-in-window, #sidebar-synced-tabs-context-open-in-window,
+    #sidebar-opentabs-context-open-in-window, #sidebar-bookmarks-context-open-in-window,
+    #open-tab-group-context-menu_moveToNewWindow, #saved-tab-group-context-menu_openInThisWindow,
+    #saved-tab-group-context-menu_openInNewWindow, #syncedTabsOpenSelectedInWindow
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/window.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context-openlinkprivate, #context-searchselect-private, #placesContext_open\:newprivatewindow,
+    #sidebar-history-context-open-in-private-window,
+    #sidebar-synced-tabs-context-open-in-private-window,
+    #sidebar-opentabs-context-open-in-private-window,
+    #sidebar-bookmarks-context-open-in-private-window, #syncedTabsOpenSelectedInPrivateWindow
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/private-window.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context-previewlink, #context-zenOpenLinkInGlance, #context-media-showcontrols,
+    #context-media-hidecontrols
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/selectable/eye.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context-savelink, #context-saveimage, #context-video-saveimage, #context-savevideo,
+    #context-saveaudio, #context-savepage, #context-saveframe, #context-pdfjs-save-page
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/save.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context-copyemail, #context-sendimage, #context-sendvideo, #context-sendaudio
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/mail.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context-copyphone
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/selectable/call.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context-media-playbackrate
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/selectable/time.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context-viewimage, #context-viewvideo, #context-setDesktopBackground
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/selectable/image.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context-copyimage-contents, #context-copy, #context-pdfjs-copy, #context-pdfjs-copy-page,
+    #placesContext_copy, #sidebar-bookmarks-context-copy, [data-l10n-id="text-action-copy"]
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/edit-copy.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context-cut, #context-pdfjs-cut, #context-pdfjs-cut-page, #placesContext_cut,
+    #sidebar-bookmarks-context-cut, [data-l10n-id="text-action-cut"]
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/edit-cut.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context-paste, #context-paste-no-formatting, #context-pdfjs-paste, #placesContext_paste,
+    #placesContext_paste_group, #sidebar-bookmarks-context-paste,
+    [data-l10n-id="text-action-paste"], #paste-and-go
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/edit-paste.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context-delete, #context-pdfjs-delete, [data-l10n-id="text-action-delete"]
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/edit-delete.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context_zenDeleteWorkspace, #context_zenFolderDelete, #context_zenClearSiteData,
+    #open-tab-group-context-menu_delete, #saved-tab-group-context-menu_delete,
+    #context-pdfjs-delete-page, #context-remove-highlight, #placesContext_deleteBookmark,
+    #placesContext_deleteFolder, #placesContext_removeTag, #placesContext_delete,
+    #placesContext_delete_history, #sidebar-history-context-delete-page,
+    #sidebar-history-context-delete-pages, #sidebar-history-context-delete-card,
+    #sidebar-bookmarks-context-delete-bookmark, #sidebar-history-clear,
+    #toolbar-context-remove-extension, #customizationPanelItemContextMenuRemoveExtension,
+    #unified-extensions-context-menu-remove-extension, #pageActionContextMenuRemoveExtension,
+    #sidebar-context-menu-remove-extension, #customizationPanelItemContextMenuRemove,
+    .downloadDeleteFileMenuItem, .downloadRemoveFromHistoryMenuItem,
+    [data-l10n-id="downloads-cmd-clear-list"], [data-l10n-id="downloads-cmd-clear-downloads"]
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/trash.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #placesContext_deleteHost, #sidebar-history-context-forget-site,
+    #sidebar-history-context-forget-card-site
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/forget.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context-searchselect, #context-visual-search
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/search-glass.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context-imagetext
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/text-uppercase.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context-translate-selection
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/translations.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context-take-screenshot
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/screenshot.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context-print-selection, #context-printframe
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/print.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context-selectall, #context-pdfjs-select-all, [data-l10n-id="text-action-select-all"]
+  ) > .menu-icon {
+    content: url("chrome://global/skin/icons/cursor-arrow.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context-pdfjs-highlight-selection, #context-turn-on-highlight-menu
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/paintbrush.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context-pdfjs-comment-selection
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/selectable/chat.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #fill-login, #fill-login-generated-password, #manage-saved-logins, #use-relay-mask
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/passwords.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #spell-add-to-dictionary, #spell-undo-add-to-dictionary, #spell-add-dictionaries-main,
+    #spell-dictionaries
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/spell-check.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #frame
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/page-portrait.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #unified-extensions-context-menu-move-widget-up
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/arrow-up.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #unified-extensions-context-menu-move-widget-down
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/arrow-down.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context-viewsource, #context-viewpartialsource-selection, #context-viewframesource
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/brackets-curly.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context-inspect
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/inspector.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context-inspect-a11y
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/selectable/people.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #zen-context-menu-new-folder-toolbar, #context_zenFolderNewSubfolder,
+    #placesContext_new\:folder, #placesContext_showInFolder, #sidebar-bookmarks-context-add-folder,
+    #sidebar-bookmarks-context-show-in-folder, .downloadShowMenuItem
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/folder.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #zen-panel-ui-live-folder-create, #context_zenLiveFolderOptions
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/selectable/logo-rss.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #zen-context-menu-compact-mode, #sidebar-context-menu-hide-sidebar,
+    #sidebar-context-menu-enable-vertical-tabs, #toolbar-context-toggle-vertical-tabs
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/sidebar.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #toolbar-context-customize, #toolbar-context-customize-sidebar,
+    #sidebar-context-menu-customize-sidebar, .viewCustomizeToolbar
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/customize.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #toolbar-context-manage-extension, #customizationPanelItemContextMenuManageExtension,
+    #unified-extensions-context-menu-manage-extension, #pageActionContextMenuManageExtension,
+    #sidebar-context-menu-manage-extension, #zen-site-data-manage-addons,
+    #context_zenOpenGetAddons, .zen-browser-toolbar-menu-extensions
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/extension.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #toolbar-context-report-extension, #customizationPanelItemContextMenuReportExtension,
+    #unified-extensions-context-menu-report-extension, #sidebar-context-menu-report-extension,
+    [data-l10n-id="zen-integrations-menu-feedback"]
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/selectable/flag.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context_zenManageWorkspaces
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/sliders.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context_zenSpaceLock
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/selectable/lock-closed.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #context_zenOpenSiteSettings, [data-l10n-id="user-context-manage-containers2"],
+    #select-translations-panel-open-settings-page-menuitem, #translations-panel-manage-languages,
+    #blockedPopupEdit, #syncedTabsManageDevices, #sidebar-synced-tabs-context-manage-this-device
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/settings.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    #translations-panel-about, #select-translations-panel-about-translations-menuitem,
+    #context-media-eme-learnmore
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/info.svg") !important;
+    visibility: inherit !important;
+  }
+
+  & > :is(
+    .downloadUseSystemDefaultMenuItem, .downloadUnblockMenuItem,
+    [data-l10n-id="zen-integrations-menu-open"]
+  ) > .menu-icon {
+    content: url("chrome://browser/skin/zen-icons/open.svg") !important;
+    visibility: inherit !important;
   }
 }
 

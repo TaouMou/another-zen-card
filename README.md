@@ -7,6 +7,7 @@ A solid theme for [Zen Browser](https://zen-browser.app).
 - **Soft window background** (optional): the blurred desktop shows through on Windows 11 and macOS, in the gaps around the cards, or behind the whole sidebar and toolbar in Flat. On Linux it needs a little setup (below). Everywhere else you get a subtle gradient. The cards and the page stay solid
 - **Page card**: the page is an outlined card; the top toolbar matches the sidebar, as a card of its own in Cards and straight on the window in Flat
 - **Panel sidebar**: the sidebar is its own outlined card beside the page, with a quiet space label, a segmented space switcher and plain line icons in the footer
+- **Matching menus**: every right-click menu has the same roomy rows and an icon beside each command, from Zen's own icon set.
 - **Quick animations**: menus, panels, dialogs, notifications and the address bar's results grow in, checkmarks pop, and buttons give when pressed. They follow your system's reduced motion setting and can be turned off (the script makes menus animate every time instead of only the first; on macOS menus and panels keep the system's own)
 - **Smooth sidebar**: opening or closing the sidebar (compact mode) fades it in place while the page and toolbar glide into the space (needs the script).
 - **Centered address bar**: just the domain in the middle of the toolbar, in the same quiet field as the sidebar's address bar, brightening on hover (the domain-only part uses the script). A boxed version and Zen's full-width bar are also available
