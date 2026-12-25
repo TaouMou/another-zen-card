@@ -866,6 +866,20 @@
   }
 }
 
+/* Zen's frosted glass address bar (zen.theme.acrylic-urlbar, on by
+   default) puts a black box behind the open bar. The theme's bar has its
+   own fill, and the field's is see-through, so the box would show around
+   and under it. */
+:root:not([zen-private-window="true"]) {
+  & #zen-urlbar-underlay {
+    display: none !important;
+  }
+
+  & #urlbar > .urlbar-background {
+    backdrop-filter: none !important;
+  }
+}
+
 /* While the floating bar is open, Zen marks the small bar's spot with an
    empty box; leave the spot bare instead */
 :root:not([zen-private-window="true"]) #urlbar-container:has(> #urlbar[open][zen-floating-urlbar="true"]) {
