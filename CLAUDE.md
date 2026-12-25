@@ -40,6 +40,7 @@ Zen's source (`zen-browser/desktop`) is the reference: check selectors there bef
 
 ## Pitfalls already hit
 
+- Menu items without an image have a hidden `.menu-icon`; menus with a checkable or iconic item show it empty, as a gutter, so a visible `.menu-icon` doesn't mean the item has an icon. The space menu (`#zenWorkspaceMoreActions`) sets icons through its `content`.
 - Testing: never launch a test instance from the installed Zen folder, as a waiting update gets installed under the user's open browser. Copy the folder, add `distribution/policies.json` with `DisableAppUpdate`, and use a throwaway profile (`--headless --no-remote --marionette`, `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1`).
 - `browser.drawSnapshot` flushes the page's layout first; on a page still loading, that starts layout before its stylesheets arrive and the page shows unstyled for a moment. Don't snapshot pages from the chrome while `browser.webProgress.isLoadingDocument` (the removed site tint ran into this).
 - Variables like `--toolbar-field-color` resolve on `:root`, so recoloring part of the toolbar means redeclaring them there.

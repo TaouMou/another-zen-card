@@ -1503,8 +1503,8 @@
 /* ---- Active tab style ----
    All styles share the shape of the current page in the settings list
    (Firefox's moz-page-nav-button): 8px corners, 12px padding and gap, a
-   thin border and a semibold title. They only differ in the variables
-   below, whose fills are see-through so the tab works on a card as well
+   thin border and a title at the usual weight. They only differ in the
+   variables below, whose fills are see-through so the tab works on a card as well
    as on the blurred desktop. Soft (saved as "fill") is the default, and
    any value without a rule here, like the removed styles, gets it. */
 :root:not([zen-private-window="true"]) {
@@ -1553,7 +1553,6 @@
 
     & .tab-label {
       color: var(--zc-tab-text) !important;
-      font-weight: 600 !important;
     }
 
     & .tab-icon-image {
@@ -1979,6 +1978,84 @@
 
   & > menuseparator {
     padding-inline: 6px !important;
+  }
+}
+
+/* The space menu (the "…" beside the space's name, or a right-click on
+   it) looks like the toolbar's "…" menu, which is a panel: an icon on
+   every command, taller rows and room around them. The spaces listed in
+   it keep their own icon or emoji, and submenus stay regular menus. */
+:root:not([zen-private-window="true"]) #zenWorkspaceMoreActions {
+  --panel-padding: 8px 0 !important;
+  --menuitem-icon-fill: currentColor !important;
+
+  & > :is(menuitem, menu) {
+    margin-inline: 8px !important;
+    padding: 8px !important;
+
+    & > .menu-icon {
+      width: 18px !important;
+      height: 18px !important;
+      margin-inline-end: 14px !important;
+    }
+
+    &:not(.zen-workspace-context-menu-item) > .menu-icon {
+      display: revert !important;
+      visibility: inherit !important;
+      content: var(--zc-menu-icon) !important;
+    }
+  }
+
+  & > menuseparator {
+    padding-inline: 8px !important;
+  }
+
+  & > #context_zenEditWorkspace {
+    --zc-menu-icon: url("chrome://browser/skin/zen-icons/text-size.svg");
+  }
+
+  & > #context_zenEditWorkspaceIcon {
+    --zc-menu-icon: url("chrome://browser/skin/zen-icons/edit-theme.svg");
+  }
+
+  & > #context_zenChangeWorkspaceTheme {
+    --zc-menu-icon: url("chrome://browser/skin/zen-icons/palette.svg");
+  }
+
+  & > #context_zenWorkspacesOpenInContainerTab {
+    --zc-menu-icon: url("chrome://browser/skin/zen-icons/container-tab.svg");
+  }
+
+  & > #context_zenManageWorkspaces {
+    --zc-menu-icon: url("chrome://browser/skin/zen-icons/sliders.svg");
+  }
+
+  & > #context_zenUnloadWorkspace {
+    --zc-menu-icon: url("chrome://browser/skin/zen-icons/moon-stars.svg");
+  }
+
+  & > #context_zenUnloadAllOtherWorkspace {
+    --zc-menu-icon: url("chrome://browser/skin/zen-icons/selectable/layers.svg");
+  }
+
+  & > #context_zenSpaceLock {
+    --zc-menu-icon: url("chrome://browser/skin/zen-icons/selectable/lock-closed.svg");
+  }
+
+  & > [command="cmd_zenOpenWorkspaceCreation"] {
+    --zc-menu-icon: url("chrome://browser/skin/zen-icons/duplicate-tab.svg");
+  }
+
+  & > #context_zenShareWorkspace {
+    --zc-menu-icon: url("chrome://browser/skin/zen-icons/share.svg");
+  }
+
+  & > #context_zenDeleteWorkspace {
+    --zc-menu-icon: url("chrome://browser/skin/zen-icons/trash.svg");
+  }
+
+  & > #context_zenSpaceRoutingSettings {
+    --zc-menu-icon: url("chrome://browser/skin/zen-icons/arrow-corner-down-right.svg");
   }
 }
 
