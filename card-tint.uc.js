@@ -1,7 +1,8 @@
 // ==UserScript==
 // @name           Another Zen Card
 // @description    Shows only the domain in the centered address bar and keeps it over the
-//                 middle of the page, cross-fades the Library, moves the window buttons into the sidebar, shows Customize
+//                 middle of the page, cross-fades the Library, glides the sidebar open and closed, moves the
+//                 window buttons into the sidebar, shows Customize
 //                 Toolbar in the current layout, opens extension popups from the
 //                 Extensions button, themes the settings dialogs, can open settings
 //                 in a tab, sets where menus grow from, and leaves the address bar unfocused at startup.
@@ -88,10 +89,12 @@
   const URLBAR_SHIFT = "--zc-urlbar-shift";
   // Kept free between the field and the nearest button
   const URLBAR_SHIFT_CLEARANCE = 4;
+  // The sidebar is opening or closing (see below), which moves the field
+  let gliding = false;
 
   function centerUrlbar() {
     const tabbox = document.getElementById("tabbrowser-tabbox");
-    if (!urlbarContainer?.isConnected || !tabbox) {
+    if (!urlbarContainer?.isConnected || !tabbox || gliding) {
       return;
     }
     const applied = parseFloat(getComputedStyle(urlbarContainer).left) || 0;
@@ -585,6 +588,205 @@
 
   const windowButtonsObserver = new MutationObserver(timed("window buttons", placeWindowButtons));
 
+  // ---- Opening and closing the sidebar ----
+  // Turning compact mode on or off, Zen pushes the sidebar and the page
+  // sideways through their margins, which resizes the page every frame,
+  // and the last pixels jump. Instead the sidebar fades almost in place
+  // while the page and the toolbar's items glide to their new spots.
+  // During the glide the page already (or still) has its full width: a
+  // transform keeps its middle in line and a clip draws its edges, so it
+  // resizes once. The sidebar keeps its docked look and place throughout;
+  // [zc-gliding] in chrome.css lets the page run under it. When both the sidebar and
+  // the toolbar hide, or when Zen itself wouldn't animate, its own code
+  // runs.
+  const GLIDE = { duration: 220, easing: "cubic-bezier(0.2, 0, 0, 1)" };
+  const SIDEBAR_FADE_OUT = { duration: 110, easing: "ease-out" };
+  const SIDEBAR_FADE_IN = { duration: 150, delay: 70, easing: "ease-out" };
+  const SIDEBAR_FADE_SHIFT = 8;
+  let originalAnimateCompactMode = null;
+
+  function canGlide(manager) {
+    return (
+      Services.prefs.getBoolPref("zen.view.compact.animate-sidebar", true) &&
+      !Services.prefs.getBoolPref("mod.zencard.noanimations", false) &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      manager.canHideSidebar &&
+      !manager.canHideToolbar &&
+      !manager._preventAnimateCollapse &&
+      typeof manager._wasInCompactMode === "undefined" &&
+      root.getAttribute("zen-private-window") !== "true" &&
+      !root.hasAttribute("zen-little-window") &&
+      !root.hasAttribute("customizing") &&
+      !root.hasAttribute("inDOMFullscreen") &&
+      !manager.isSidebarPotentiallyOpen()
+    );
+  }
+
+  function glideItems(onRight) {
+    // In the sidebar-only layout the toolbar fades with the sidebar
+    if (!navBar || gNavToolbox.contains(navBar)) {
+      return [];
+    }
+    const target = document.getElementById("nav-bar-customization-target");
+    return [...navBar.children, ...(target?.children ?? [])].filter(
+      // The window buttons are in a docked left sidebar and fade with it
+      item =>
+        item !== target &&
+        item.id !== "zen-sidebar-top-buttons" &&
+        (onRight || item !== window.gZenVerticalTabsManager?.actualWindowButtons)
+    );
+  }
+
+  function setCompact(compact) {
+    document.getElementById("zen-main-app-wrapper").setAttribute("zen-compact-mode", compact);
+    root.setAttribute("zen-compact-mode", compact);
+    placeWindowButtons();
+    if (urlbarContainer && navBar) {
+      centerUrlbar();
+    }
+  }
+
+  function measureGlide(page, items) {
+    const rect = element => {
+      const { left, width } = element.getBoundingClientRect();
+      return { left, width, middle: left + width / 2 };
+    };
+    return { page: rect(page), sidebar: rect(gNavToolbox), items: items.map(rect) };
+  }
+
+  async function glideSidebar(manager, closing) {
+    const page = document.getElementById("tabbrowser-tabpanels");
+    const sidebar = gNavToolbox;
+    const items = glideItems(manager.sidebarIsOnRight);
+    const onRight = manager.sidebarIsOnRight;
+    const animations = [];
+    const titlebar = document.getElementById("titlebar");
+    const topButtons = document.getElementById("zen-sidebar-top-buttons");
+    const topButtonsNext =
+      topButtons.parentElement === navBar && sidebar.getAttribute("zen-sidebar-expanded") === "true"
+        ? topButtons.nextSibling
+        : undefined;
+
+    for (const property of ["margin-left", "margin-right", "transform"]) {
+      sidebar.style.removeProperty(property);
+    }
+    sidebar.style.transition = "none";
+    if (closing) {
+      manager._setElementExpandAttribute(sidebar, false);
+    }
+
+    try {
+      // Both ends, then the layout to glide in: docked, with the sidebar
+      // taking no room. Zen's button group is in the toolbar in compact
+      // mode and in the expanded sidebar otherwise, and Zen has only
+      // arranged one of the two yet.
+      setCompact(true);
+      const away = measureGlide(page, items);
+      if (topButtonsNext !== undefined) {
+        titlebar.parentNode.moveBefore(topButtons, titlebar);
+      }
+      setCompact(false);
+      const docked = measureGlide(page, items);
+      const room = away.page.width - docked.page.width;
+      // Zen's styles hold back the compact layout while this is set, so
+      // only after measuring it
+      root.setAttribute("zen-compact-animating", "true");
+      const gap = parseFloat(getComputedStyle(sidebar)[onRight ? "marginLeft" : "marginRight"]) || 0;
+      sidebar.style.setProperty("--zc-glide-margin", `${gap - room}px`);
+      sidebar.setAttribute("zc-gliding", onRight ? "right" : "left");
+      if (urlbarContainer && navBar) {
+        centerUrlbar();
+      }
+      gliding = true;
+      const now = measureGlide(page, items);
+
+      const play = (element, dockedFrame, awayFrame, timing) => {
+        const frames = closing ? [dockedFrame, awayFrame] : [awayFrame, dockedFrame];
+        animations.push(element.animate(frames, { ...timing, fill: "both" }));
+      };
+      const shift = x => `translateX(${x}px)`;
+
+      const edge = Math.max(0, room / 2);
+      play(
+        page,
+        { transform: shift(docked.page.middle - now.page.middle), clipPath: `inset(0 ${edge}px round var(--zc-radius))` },
+        { transform: shift(away.page.middle - now.page.middle), clipPath: "inset(0 0px round var(--zc-radius))" },
+        GLIDE
+      );
+      items.forEach((item, i) => {
+        if (now.items[i].width) {
+          play(
+            item,
+            { transform: shift(docked.items[i].middle - now.items[i].middle) },
+            // An item can be missing from one of the two layouts
+            { transform: shift(away.items[i].width ? away.items[i].middle - now.items[i].middle : 0) },
+            GLIDE
+          );
+        }
+      });
+      // The field's width follows the page's; chrome.css reads the variable
+      const field = items.indexOf(urlbarContainer);
+      if (field >= 0 && docked.items[field].width && away.items[field].width) {
+        play(
+          urlbarContainer,
+          { "--zc-glide-field": `${docked.items[field].width}px` },
+          { "--zc-glide-field": `${away.items[field].width}px` },
+          GLIDE
+        );
+        navBar.setAttribute("zc-gliding", "true");
+      }
+      const inPlace = docked.sidebar.left - now.sidebar.left;
+      play(
+        sidebar,
+        { transform: shift(inPlace), opacity: 1 },
+        { transform: shift(inPlace + (onRight ? SIDEBAR_FADE_SHIFT : -SIDEBAR_FADE_SHIFT)), opacity: 0 },
+        closing ? SIDEBAR_FADE_OUT : SIDEBAR_FADE_IN
+      );
+      await Promise.all(animations.map(animation => animation.finished));
+    } catch (e) {
+      console.error("Another Zen Card: the sidebar's animation stopped", e);
+    }
+
+    // The end state in one go: Zen's code sets the same attributes again
+    gliding = false;
+    navBar?.removeAttribute("zc-gliding");
+    sidebar.removeAttribute("zc-gliding");
+    sidebar.style.removeProperty("--zc-glide-margin");
+    if (closing && topButtonsNext !== undefined) {
+      navBar.moveBefore(topButtons, topButtonsNext);
+    }
+    setCompact(closing);
+    animations.forEach(animation => animation.cancel());
+    root.removeAttribute("zen-compact-animating");
+    // Let the sidebar land hidden before its transitions come back
+    getComputedStyle(sidebar).translate;
+    getComputedStyle(titlebar).opacity;
+    requestAnimationFrame(() => requestAnimationFrame(() => sidebar.style.removeProperty("transition")));
+    // What moved from the sidebar to the toolbar fades in there
+    if (closing) {
+      const moved = [topButtonsNext !== undefined && topButtons, !onRight && window.gZenVerticalTabsManager?.actualWindowButtons];
+      for (const element of moved) {
+        if (element && element.parentElement === navBar) {
+          element.animate({ opacity: [0, 1] }, SIDEBAR_FADE_OUT);
+        }
+      }
+    }
+    setTimeout(() => {
+      delete manager._ignoreNextHover;
+    });
+  }
+
+  function replaceSidebarAnimation() {
+    const manager = window.gZenCompactModeManager;
+    if (typeof manager?.animateCompactMode !== "function") {
+      return;
+    }
+    originalAnimateCompactMode = manager.animateCompactMode;
+    manager.animateCompactMode = timed("sidebar", function (closing) {
+      return canGlide(this) ? glideSidebar(this, closing) : originalAnimateCompactMode.call(this, closing);
+    });
+  }
+
   // ---- Customize Toolbar in the current layout ----
   // Zen shows Customize Toolbar with the expanded sidebar and a top
   // toolbar whatever the layout. In the sidebar-only layout, move the top
@@ -809,6 +1011,8 @@
         attributeFilter: ["breakout-extend"],
       });
     }
+
+    replaceSidebarAnimation();
 
     if (typeof window.openPreferences === "function") {
       originalOpenPreferences = window.openPreferences;

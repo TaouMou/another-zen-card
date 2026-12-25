@@ -1846,6 +1846,37 @@
   transform: none !important;
 }
 
+/* ---- Opening and closing the sidebar ----
+   While card-tint.uc.js fades the sidebar (compact mode's button), the
+   page takes the room under it: a negative margin on the page's side. */
+:root:not([zen-private-window="true"]) #navigator-toolbox#navigator-toolbox {
+  &[zc-gliding="left"] {
+    margin-right: var(--zc-glide-margin) !important;
+  }
+
+  &[zc-gliding="right"] {
+    margin-left: var(--zc-glide-margin) !important;
+  }
+
+  &[zc-gliding] {
+    pointer-events: none !important;
+  }
+}
+
+/* The address field's width glides with the page's; auto margins keep the
+   buttons beside it out of it */
+@property --zc-glide-field {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+:root:not([zen-private-window="true"]) #nav-bar[zc-gliding] #urlbar-container#urlbar-container {
+  min-width: 0 !important;
+  max-width: var(--zc-glide-field) !important;
+  margin-inline: auto !important;
+}
+
 /* ---- Library pane ----
    A slim rail of small icons down the side (Zen's is a column of tall
    buttons with labels), so the lists get the width. Icons use the text color (muted when not open)
