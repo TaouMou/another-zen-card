@@ -600,7 +600,7 @@
   // the toolbar hide, or when Zen itself wouldn't animate, its own code
   // runs.
   const GLIDE = { duration: 220, easing: "cubic-bezier(0.2, 0, 0, 1)" };
-  const SIDEBAR_FADE_OUT = { duration: 110, easing: "ease-out" };
+  const SIDEBAR_FADE_OUT = { duration: 150, easing: "ease-out" };
   const SIDEBAR_FADE_IN = { duration: 150, delay: 70, easing: "ease-out" };
   const SIDEBAR_FADE_SHIFT = 8;
   let originalAnimateCompactMode = null;
@@ -652,6 +652,29 @@
       return { left, width, middle: left + width / 2 };
     };
     return { page: rect(page), sidebar: rect(gNavToolbox), items: items.map(rect) };
+  }
+
+  // Closing gives the page its full width first, and Firefox shows no new
+  // frame until the page has drawn itself at that size: on a real page
+  // that swallowed half of the glide. A snapshot of one pixel comes back
+  // once the page has its new layout; a page that is still loading
+  // mustn't be asked for one (it would show unstyled), and a very slow
+  // one isn't waited for.
+  const PAGE_DRAWN_LIMIT = 300;
+
+  async function pageDrawn() {
+    const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+    const browser = gBrowser.selectedBrowser;
+    await frame();
+    await frame();
+    if (!browser.webProgress?.isLoadingDocument) {
+      const snapshot = browser.browsingContext?.currentWindowGlobal?.drawSnapshot(new DOMRect(0, 0, 1, 1), 1, "transparent");
+      await Promise.race([
+        Promise.resolve(snapshot).then(image => image?.close(), () => {}),
+        new Promise(resolve => setTimeout(resolve, PAGE_DRAWN_LIMIT)),
+      ]);
+    }
+    await frame();
   }
 
   async function glideSidebar(manager, closing) {
@@ -742,6 +765,11 @@
         { transform: shift(inPlace + (onRight ? SIDEBAR_FADE_SHIFT : -SIDEBAR_FADE_SHIFT)), opacity: 0 },
         closing ? SIDEBAR_FADE_OUT : SIDEBAR_FADE_IN
       );
+      if (closing) {
+        animations.forEach(animation => animation.pause());
+        await pageDrawn();
+        animations.forEach(animation => animation.play());
+      }
       await Promise.all(animations.map(animation => animation.finished));
     } catch (e) {
       console.error("Another Zen Card: the sidebar's animation stopped", e);
