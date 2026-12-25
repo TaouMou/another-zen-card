@@ -41,7 +41,7 @@ Each palette has a dark and a light version. By default the theme follows Zen's 
 
 To show the desktop on Linux, set `zen.widget.linux.transparency` to `true` in `about:config`, restart Zen and turn on the soft window background. Zen doesn't ask for blur on Linux, so the desktop looks sharp unless something else blurs it, such as a KWin add-on with force blur.
 
-For **Blurred menus** on Linux, the add-on also has to blur menus: in better-blur-dx, add `zen` to the window classes and turn on **Blur menus**. Without that, whatever is behind a menu shows through sharp, so leave the setting off.
+For **Blurred menus** on Linux, the add-on also has to blur menus, but better-blur-dx currently skips Zen's menus on Wayland whatever its settings ([issue 129](https://github.com/xarblu/kwin-effects-better-blur-dx/issues/129)). Until that changes it takes a patched build, with `zen` in the window classes and **Blur menus** on. Without blur, whatever is behind a menu shows through sharp, so leave the setting off.
 
 The theme replaces the colors from Zen's theme picker, so changes made there won't show while it's on.
 

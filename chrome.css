@@ -1945,9 +1945,10 @@
    Menus and panels at the window background's 85%, over whatever blurs
    behind them. On Windows 11 that's Windows' own backdrop, which the theme
    otherwise turns off (its rules follow the panels' below, to win over
-   them). On Linux Zen can't ask for blur, so it takes a KWin add-on set to
-   blur menus (better-blur-dx), and nothing tells the theme whether it's
-   there, hence a setting that is off by default. Each popup is a window of
+   them). On Linux Zen can't ask for blur, so it takes a KWin add-on that
+   blurs menus (better-blur-dx skips Zen's on Wayland unless patched, its
+   issue 129), and nothing tells the theme whether it's there, hence a
+   setting that is off by default. Each popup is a window of
    its own with 8px of room around the card for its shadow, which would be
    blurred too; without the shadow the window is the card. */
 @media (-moz-pref("mod.zencard.menublur")) and (-moz-platform: linux) and (not (prefers-reduced-transparency: reduce)) {
