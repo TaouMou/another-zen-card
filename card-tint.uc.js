@@ -164,6 +164,17 @@
       hidden = !box.width || middle < 0 || middle > window.innerWidth;
     }
     document.getElementById("urlbar").toggleAttribute(FIELD_HIDDEN, hidden);
+
+    // Closed without edits: Firefox leaves the full address in the field,
+    // so bring back the domain
+    if (
+      !gURLBar.hasAttribute("breakout-extend") &&
+      !gURLBar.focused &&
+      gURLBar.getAttribute("pageproxystate") === "valid" &&
+      domainOnly()
+    ) {
+      refreshUrlbar();
+    }
   }
 
   const openUrlbarObserver = new MutationObserver(timed("open address bar", markHiddenField));
