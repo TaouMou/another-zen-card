@@ -17,7 +17,6 @@ Each rule or feature is explained in a comment beside its code; read that before
 - **Show a mockup first, for changes as well as new things.** Before editing how anything looks, show the current look beside the proposed one and wait for the user's OK. A fix that only restores the intended look needs no mockup.
 - Private windows keep Zen's own look.
 - The user wants **one unified set of components across Zen** (buttons, fields, dropdowns, toggles, dialogs, menus, panels), not per-screen fixes. Extend the "Components" sections (Firefox design tokens such as `--button-*`, `--input-*`) in both `chrome.css` and `content.css` first; add element rules only for what ignores the tokens. Corners are plain round everywhere.
-- With the top toolbar, the user wants to type in the existing address field, not see a new one appear: opening it must not move or recolor anything.
 
 ## Keeping this file useful
 
@@ -25,7 +24,7 @@ Don't log changes here. Why a rule exists goes in a comment beside it; what chan
 
 ## Releasing
 
-Sine updates a mod only when `updatedAt` in `theme.json` is newer than the installed copy. On every push, set it to the current UTC time as a full ISO timestamp and bump `version`.
+Sine updates a mod only when `updatedAt` in `theme.json` is newer than the installed copy. When a push changes the mod itself, set it to the current UTC time as a full ISO timestamp and bump `version`. Leave both alone when only docs change.
 
 ## How Sine loads the mod
 
@@ -40,10 +39,7 @@ Sine updates a mod only when `updatedAt` in `theme.json` is newer than the insta
 
 - Surfaces (`mod.zencard.surface`: `cards` or `flat`): use the "Surface roles" variables (`--zc-dock`, `--zc-selected`, `--zc-field`...) for whatever differs between the two, and the palette directly for the rest.
 - `mod.zencard.softbackground` makes the window see-through on Windows and macOS (on Linux only with `zen.widget.linux.transparency`), so anything Zen draws under the window's background shows through there.
-- In the script, wrap every handler and observer callback in `timed("<feature>", fn)`, which names it in the Firefox Profiler.
 - Never use a transform on an ancestor of `#urlbar`: it traps the floating address bar. Use offsets.
-- Variables like `--toolbar-field-color` resolve on `:root`; to recolor part of the toolbar, redeclare them there.
-- `#nav-bar` and `#navigator-toolbox` have `position: inherit`, so positioning a parent changes them too.
 
 ## Finding how Zen works
 
@@ -53,7 +49,6 @@ State lives in attributes:
 
 - `:root`: `zen-single-toolbar` (sidebar-only layout), `zen-compact-mode`, `zen-right-side`, `zen-private-window`, `inDOMFullscreen`, `popup-window`, `zen-little-window`, `customizing`. While customizing, Zen drops `zen-single-toolbar`; the script sets `zc-customize-layout` instead.
 - `#urlbar`: `[breakout-extend]` while open, `[zen-floating-urlbar="true"]` when floating, `[focused]` (empty, not `="true"`). It opens about 60ms after the click.
-- Compact mode prefs: `zen.view.compact.hide-tabbar` (default on) and `zen.view.compact.hide-toolbar` (default off); both on hides both.
 
 A visual change usually has to hold in: top toolbar and sidebar-only layouts, compact mode, collapsed sidebar, Cards and Flat, light and dark, soft background on.
 
@@ -62,10 +57,7 @@ A visual change usually has to hold in: top toolbar and sidebar-only layouts, co
 - **In the user's browser:** Sine runs the copy in `chrome\sine-mods\2bf83ae5-3622-4522-9174-fe2d6825a333\` in their profile, not this folder. To try a change before a push, copy the changed files there (ask first), then have them restart Zen.
 - **In a test copy:** never launch a test instance from the installed Zen folder, as a waiting update gets installed under the user's open browser. Copy the folder, add `distribution/policies.json` with `DisableAppUpdate`, replace `config.js` (it loads Sine) with an empty file rather than deleting it (Zen won't start without it), and use a throwaway profile with `--headless --no-remote --marionette --remote-allow-system-access` and `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1`. Load the CSS through the style sheet service as a `USER_SHEET`.
 - Headless shows computed styles, not how a see-through window looks. An unfocused window loses the see-through, so take screenshots with Zen focused.
-- For in-between steps when something opens, sample its box and colors every frame.
 - Linux, real popups: use a nested `kwin_wayland --virtual` (a copy with that exact name) under `dbus-run-session --config-file`, with a bus config that has no service folders; otherwise KDE's portal helper crashes and the user gets a notice each time.
-- A window from `ZenSettings.open()` first holds a blank document that already reads as `complete`; wait for `gZenSettingsWindow`.
-- Don't call `browser.drawSnapshot` on a page that is still loading: it forces layout early and the page flashes unstyled.
 
 ## Tried and dropped
 
