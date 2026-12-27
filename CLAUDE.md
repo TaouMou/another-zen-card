@@ -14,7 +14,7 @@ Each rule or feature is explained in a comment beside its code; read that before
 
 - **Test before suggesting a push.** A check in a headless copy isn't enough for anything visible: the change must first be seen working in the user's own browser, by them or in a screenshot. Until then, end by helping them try it locally (Testing, below), not by offering a release.
 - Commit locally, and **push only when the user says so**; they batch several changes into one Sine update.
-- Show mockups before building anything visual.
+- **Show a mockup first, for changes as well as new things.** Before editing how anything looks, show the current look beside the proposed one and wait for the user's OK. A fix that only restores the intended look needs no mockup.
 - Private windows keep Zen's own look.
 - The user wants **one unified set of components across Zen** (buttons, fields, dropdowns, toggles, dialogs, menus, panels), not per-screen fixes. Extend the "Components" sections (Firefox design tokens such as `--button-*`, `--input-*`) in both `chrome.css` and `content.css` first; add element rules only for what ignores the tokens. Corners are plain round everywhere.
 - With the top toolbar, the user wants to type in the existing address field, not see a new one appear: opening it must not move or recolor anything.
