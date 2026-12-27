@@ -2161,10 +2161,17 @@
   /* In compact mode Zen slides the floating sidebar away instead of
      fading it; the script marks it while that runs, and it fades like
      the docked one. It can't be clicked while the Library covers it. */
-  & #navigator-toolbox[zc-library-fading] {
+  & #navigator-toolbox[zc-library-fading="slide"] {
     transform: none !important;
     opacity: var(--zc-toolbox-fade, 0) !important;
     pointer-events: none !important;
+  }
+
+  /* The docked one keeps Zen's fade and slight shrink, in step with the
+     Library, which can run behind Zen's timing on a slow first opening. */
+  & #navigator-toolbox[zc-library-fading="fade"] {
+    transform: scale(calc(0.96 + 0.04 * var(--zc-toolbox-fade, 0))) !important;
+    opacity: var(--zc-toolbox-fade, 0) !important;
   }
 
   & :is(#zen-appcontent-wrapper, #zen-toast-container) {

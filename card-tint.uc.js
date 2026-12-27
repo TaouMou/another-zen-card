@@ -195,11 +195,41 @@
   // fade the Library in over the page instead of sliding it. In compact
   // mode Zen slides the floating sidebar out instead, with an inline
   // translateX(calc(-100% * progress)), which the style may read back
-  // simplified (translateX(-40%)); read the progress from it, mark
-  // the sidebar [zc-library-fading] and give chrome.css the sidebar's
-  // opacity as --zc-toolbox-fade on :root (not on the sidebar, whose
-  // style this observer watches).
+  // simplified (translateX(-40%)); read the progress from it. The sidebar
+  // is marked [zc-library-fading] ("slide" in compact mode, else "fade")
+  // and takes its opacity from --zc-toolbox-fade, so both stay in step.
+  //
+  // Zen's spring follows the clock, and Zen builds the Library's contents
+  // as the spring starts: on the first opening, and again once it has
+  // unloaded them (30s after closing). That one slow frame outlasted the
+  // whole fade, so the Library appeared at once. While opening, the fade
+  // therefore moves by one frame's worth at most per frame drawn, and
+  // catches up with Zen afterwards.
+  const LIBRARY_FADE_MS = 90;
+  const LIBRARY_FADE_MAX_STEP_MS = 17;
   let libraryElement = null;
+  let libraryFadeShown = 0;
+  let libraryFadeTime = 0;
+  let libraryFadeFrame = 0;
+
+  function libraryProgress() {
+    const { opacity, transform } = gNavToolbox.style;
+    let progress = null;
+    if (opacity !== "") {
+      progress = 1 - parseFloat(opacity);
+    } else if (transform.startsWith("translateX(")) {
+      const factor = /\*\s*([\d.e-]+)/.exec(transform);
+      const percent = /([-\d.e]+)%/.exec(transform);
+      if (factor) {
+        progress = parseFloat(factor[1]);
+      } else if (percent) {
+        const side = root.getAttribute("zen-right-side") === "true" ? 1 : -1;
+        progress = (side * parseFloat(percent[1])) / 100;
+      }
+    }
+    // The spring swings a little past both ends
+    return progress === null ? null : Math.min(1, Math.max(0, progress));
+  }
 
   function syncLibraryFade() {
     if (!libraryElement?.isConnected) {
@@ -209,33 +239,41 @@
     if (!library) {
       return;
     }
-    let progress = null;
-    const sidebarOpacity = gNavToolbox.style.opacity;
-    const transform = gNavToolbox.style.transform;
-    const slide = transform.startsWith("translateX(")
-      ? /\*\s*([\d.e-]+)/.exec(transform) || /([-\d.e]+)%/.exec(transform)
-      : null;
-    if (sidebarOpacity !== "") {
-      progress = 1 - parseFloat(sidebarOpacity);
-    } else if (slide) {
-      const value = Math.abs(parseFloat(slide[1]));
-      progress = slide[0].endsWith("%") ? value / 100 : value;
-    }
-
-    if (progress === null) {
+    const target = libraryProgress();
+    if (target === null) {
+      cancelAnimationFrame(libraryFadeFrame);
+      libraryFadeFrame = 0;
+      libraryFadeShown = 0;
       library.style.removeProperty("--zc-library-fade");
-    } else {
-      library.style.setProperty("--zc-library-fade", String(progress));
+      gNavToolbox.style.removeProperty("--zc-toolbox-fade");
+      gNavToolbox.removeAttribute("zc-library-fading");
+      return;
     }
 
-    if (progress !== null && slide) {
-      root.style.setProperty("--zc-toolbox-fade", String(1 - progress));
-      gNavToolbox.setAttribute("zc-library-fading", "true");
-    } else {
-      root.style.removeProperty("--zc-toolbox-fade");
-      gNavToolbox.removeAttribute("zc-library-fading");
+    // Closing follows Zen directly; opening moves in stepLibraryFade only,
+    // as writing the sidebar's style below calls this function again.
+    libraryFadeShown = Math.min(target, libraryFadeShown);
+    if (libraryFadeShown < target && !libraryFadeFrame) {
+      libraryFadeTime = performance.now();
+      libraryFadeFrame = requestAnimationFrame(stepLibraryFade);
+    }
+
+    library.style.setProperty("--zc-library-fade", String(libraryFadeShown));
+    gNavToolbox.setAttribute("zc-library-fading", gNavToolbox.style.opacity === "" ? "slide" : "fade");
+    const sidebarFade = String(1 - libraryFadeShown);
+    if (gNavToolbox.style.getPropertyValue("--zc-toolbox-fade") !== sidebarFade) {
+      gNavToolbox.style.setProperty("--zc-toolbox-fade", sidebarFade);
     }
   }
+
+  const stepLibraryFade = timed("Library fade", () => {
+    libraryFadeFrame = 0;
+    // Real time, not the frame's: after a slow frame Firefox runs the
+    // missed ones back to back, without drawing in between
+    const elapsed = Math.min(performance.now() - libraryFadeTime, LIBRARY_FADE_MAX_STEP_MS);
+    libraryFadeShown = Math.min(1, libraryFadeShown + elapsed / LIBRARY_FADE_MS);
+    syncLibraryFade();
+  });
 
   // ---- Library names and sites ----
   // The Library's section rail and filter button show only icons, so
