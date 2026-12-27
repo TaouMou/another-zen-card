@@ -581,6 +581,65 @@
     }
   });
 
+  // ---- Icon row above the tabs ----
+  // New Tab, address bar, history, downloads and extensions, at the top of
+  // each space. chrome.css shows the row in Cards (collapsed, only the
+  // first two, stacked) and hides the list's own New Tab for it. The buttons only name Zen's
+  // commands, so Zen decides what they open: the Library's History and
+  // Downloads, or Firefox's when the Library is off.
+  const SPACE_ACTIONS = [
+    ["new-tab", "cmd_newNavigatorTab", "tabs-toolbar-new-tab", "New Tab"],
+    ["search", "Browser:OpenLocation", null, "Search"],
+    ["history", "Browser:ShowAllHistory", "appmenuitem-history", "History"],
+    ["downloads", "Tools:Downloads", "appmenuitem-downloads", "Downloads"],
+    ["extensions", "Tools:Addons", "appmenuitem-extensions", "Extensions"],
+  ];
+  let spaceActionLabels = SPACE_ACTIONS.map(action => action[3]);
+
+  function labelSpaceActions(row) {
+    [...row.children].forEach((button, i) => {
+      button.setAttribute("tooltiptext", spaceActionLabels[i]);
+      button.setAttribute("aria-label", spaceActionLabels[i]);
+    });
+  }
+
+  function addSpaceActions() {
+    for (const space of document.querySelectorAll("#tabbrowser-arrowscrollbox > zen-workspace")) {
+      // Zen fills a new space in when it connects it
+      if (space.hasAttribute("zc-actions") || !space.indicator) {
+        continue;
+      }
+      const row = document.createXULElement("hbox");
+      row.className = "zc-space-actions";
+      // The space's own menu: collapsed, its name isn't there to open it
+      row.setAttribute("context", "zenWorkspaceMoreActions");
+      for (const [name, command] of SPACE_ACTIONS) {
+        const button = document.createXULElement("toolbarbutton");
+        button.setAttribute("zc-action", name);
+        button.setAttribute("command", command);
+        row.append(button);
+      }
+      labelSpaceActions(row);
+      space.indicator.before(row);
+      space.setAttribute("zc-actions", "true");
+    }
+  }
+
+  // The names in the browser's language, from Firefox's own menus
+  async function translateSpaceActions() {
+    try {
+      const messages = await document.l10n.formatMessages(
+        SPACE_ACTIONS.map(action => ({ id: action[2] ?? "appmenuitem-history" }))
+      );
+      spaceActionLabels = SPACE_ACTIONS.map(
+        ([, , id, fallback], i) => (id && messages[i]?.attributes?.find(a => a.name === "label")?.value) || fallback
+      );
+      document.querySelectorAll(".zc-space-actions").forEach(labelSpaceActions);
+    } catch {}
+  }
+
+  const spacesObserver = new MutationObserver(timed("icon row", addSpaceActions));
+
   // ---- Window buttons in the sidebar ----
   // With a top toolbar Zen keeps the window buttons at its right end,
   // whether the sidebar is open or closed, and they stay there. The
@@ -845,8 +904,8 @@
       const edge = Math.max(0, room / 2);
       play(
         page,
-        { transform: shift(docked.page.middle - now.page.middle), clipPath: `inset(0 ${edge}px round var(--zc-radius))` },
-        { transform: shift(away.page.middle - now.page.middle), clipPath: "inset(0 0px round var(--zc-radius))" },
+        { transform: shift(docked.page.middle - now.page.middle), clipPath: `inset(0 ${edge}px round var(--zc-card-radius))` },
+        { transform: shift(away.page.middle - now.page.middle), clipPath: "inset(0 0px round var(--zc-card-radius))" },
         GLIDE
       );
       for (const item of items) {
@@ -1111,6 +1170,15 @@
     }
     placeWindowButtons();
 
+    if (root.getAttribute("zen-private-window") !== "true") {
+      const spaces = document.getElementById("tabbrowser-arrowscrollbox");
+      if (spaces) {
+        spacesObserver.observe(spaces, { childList: true });
+        addSpaceActions();
+        translateSpaceActions();
+      }
+    }
+
     libraryFadeObserver.observe(gNavToolbox, { attributes: true, attributeFilter: ["style"] });
     root.setAttribute("zc-library-fade", "true");
     const library = document.querySelector("zen-library");
@@ -1191,6 +1259,7 @@
         gBrowser.tabContainer.removeEventListener("mousedown", onCloseMarkMouseDown, true);
         gBrowser.tabContainer.removeEventListener("click", onCloseMarkClick, true);
         windowButtonsObserver.disconnect();
+        spacesObserver.disconnect();
         urlbarResizeObserver.disconnect();
         toolbarItemsObserver.disconnect();
         openUrlbarObserver.disconnect();

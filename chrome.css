@@ -3,11 +3,12 @@
  *  Another Zen Card - a solid, glass-free theme for Zen
  *
  *  - Fixed palettes instead of the workspace gradient
- *  - Two surface styles: Cards (the default) outlines the sidebar
- *    and the page; Flat leaves the sidebar on the window's frame
- *  - The page becomes an outlined card; the top toolbar matches
- *    the sidebar (a card of its own in Cards, straight on the
- *    window in Flat), with the address bar as a field
+ *  - Two surface styles: Cards (the default) floats everything as
+ *    round islands on the window (Essentials, tabs, footer,
+ *    toolbar, page); Flat leaves the sidebar on the window's frame
+ *  - The page becomes a card; the top toolbar matches the sidebar
+ *    (an island of its own in Cards, straight on the window in
+ *    Flat), with the address bar as a field
  *  - Accent used sparingly: loading bar, active tab line,
  *    focused address bar
  *
@@ -131,31 +132,49 @@
 
 /* ---- Surface roles ----
    What differs between the Cards and Flat surface styles, named by what
-   it's for. Rules that stay the same in both use the palette directly. */
+   it's for. Rules that stay the same in both use the palette directly.
+   Cards' islands use the page color, so they match the settings pages,
+   menus and the Library, with a border a step stronger than the usual
+   line. */
 :root {
-  /* The docked sidebar and the top toolbar */
+  /* The islands: the docked sidebar's parts and the top toolbar */
   --zc-dock: var(--zc-page);
-  --zc-dock-line: var(--zc-line);
+  --zc-dock-line: var(--zc-card-line);
+  /* The border of the islands and the page, docked or floating */
+  --zc-card-line: color-mix(in srgb, var(--zc-text) 17%, var(--zc-frame));
+  /* Corners of the sidebar, the toolbar and the page */
+  --zc-card-radius: 12px;
   /* Between the top toolbar and the page */
   --zc-toolbar-gap: var(--zen-element-separation);
   /* Selected tab, Essential and space */
   --zc-selected: var(--zc-surface);
   --zc-selected-essential: var(--zc-raised);
   --zc-selected-space-line: var(--zc-line);
-  /* Address field in the sidebar and the space switcher's track */
-  --zc-field: var(--zc-frame);
-  --zc-field-hover: var(--zc-frame);
-  --zc-field-line: var(--zc-line);
-  --zc-field-line-hover: color-mix(in srgb, var(--zc-text) 25%, var(--zc-frame));
+  /* The top toolbar's address field and the space switcher's track: no
+     box of their own on an island, only a wash on hover */
+  --zc-field: transparent;
+  --zc-field-hover: color-mix(in srgb, var(--zc-text) 7%, transparent);
+  --zc-field-line: transparent;
+  --zc-field-line-hover: transparent;
   /* Essentials and Zen's other quiet boxes */
   --zc-element: var(--zc-surface);
   --zc-element-hover: var(--zc-raised);
+}
+
+/* Wider gaps between the islands, unless the user picked their own size
+   (Zen's default is 8) */
+@media (not -moz-pref("mod.zencard.surface", "flat")) and -moz-pref("zen.theme.content-element-separation", 8) {
+  :root:not([zen-private-window="true"]) {
+    --zen-element-separation: 12px !important;
+  }
 }
 
 @media -moz-pref("mod.zencard.surface", "flat") {
   :root {
     --zc-dock: transparent;
     --zc-dock-line: transparent;
+    --zc-card-line: var(--zc-line);
+    --zc-card-radius: var(--zc-radius);
     /* As tall as the space between the window's top edge and the address
        field, so the field sits in the middle of the strip (Zen's toolbar
        leaves less room under the field than above) */
@@ -437,7 +456,7 @@
     background: var(--zc-dock) !important;
     border: none !important;
     box-shadow: inset 0 0 0 1px var(--zc-dock-line) !important;
-    border-radius: var(--zc-radius) !important;
+    border-radius: var(--zc-card-radius) !important;
   }
 
   & #zen-tabbox-wrapper {
@@ -457,9 +476,9 @@
 :root:not([inDOMFullscreen="true"]):not([popup-window]):not([zen-private-window="true"]) {
   & #tabbrowser-tabbox #tabbrowser-tabpanels .browserSidebarContainer:not(.zen-glance-overlay) {
     box-shadow: none !important;
-    border: 1px solid var(--zc-line) !important;
+    border: 1px solid var(--zc-card-line) !important;
     corner-shape: round !important;
-    border-radius: var(--zc-radius) !important;
+    border-radius: var(--zc-card-radius) !important;
   }
 }
 
@@ -856,7 +875,7 @@
       box-shadow: inset 0 0 0 1px var(--zc-field-line-hover) !important;
     }
 
-    /* Suggestions need a solid card under them. The page color is an
+    /* Suggestions need a solid card under them. Its color is an
        image, which goes at once on closing, where a color would fade. */
     &:not([noresults]) > .urlbar-background {
       background-image: linear-gradient(var(--zc-page), var(--zc-page)) !important;
@@ -1208,8 +1227,8 @@
        card. */
     & #navigator-toolbox #zen-toolbar-background {
       background: var(--zc-page) !important;
-      border: 1px solid var(--zc-line) !important;
-      border-radius: var(--zc-radius) !important;
+      border: 1px solid var(--zc-card-line) !important;
+      border-radius: var(--zc-card-radius) !important;
       corner-shape: round !important;
       box-shadow: 0 6px 18px var(--zc-float-shadow) !important;
       backdrop-filter: none !important;
@@ -1378,7 +1397,7 @@
   margin-block: var(--zen-element-separation) !important;
   background: var(--zc-dock) !important;
   border: 1px solid var(--zc-dock-line) !important;
-  border-radius: var(--zc-radius) !important;
+  border-radius: var(--zc-card-radius) !important;
   corner-shape: round !important;
   padding: 0 0 var(--zen-toolbox-padding) !important;
   /* Zen's slide: 0.1s, fast at first */
@@ -1418,7 +1437,7 @@
     margin: var(--zen-element-separation) !important;
     background: var(--zc-dock) !important;
     border: 1px solid var(--zc-dock-line) !important;
-    border-radius: var(--zc-radius) !important;
+    border-radius: var(--zc-card-radius) !important;
     corner-shape: round !important;
 
     & #zen-toolbar-background {
@@ -1473,8 +1492,8 @@
       width: auto !important;
       height: var(--zen-toolbar-height-with-bookmarks) !important;
       background: var(--zc-page) !important;
-      border: 1px solid var(--zc-line) !important;
-      border-radius: var(--zc-radius) !important;
+      border: 1px solid var(--zc-card-line) !important;
+      border-radius: var(--zc-card-radius) !important;
       corner-shape: round !important;
       box-shadow: 0 6px 18px var(--zc-float-shadow) !important;
       translate: 0 calc(-1 * var(--zc-float-shift)) !important;
@@ -1502,8 +1521,8 @@
     }
 
     & #tabbrowser-tabbox #tabbrowser-tabpanels .browserSidebarContainer:not(.zen-glance-overlay) {
-      border: 1px solid var(--zc-line) !important;
-      border-radius: var(--zc-radius) !important;
+      border: 1px solid var(--zc-card-line) !important;
+      border-radius: var(--zc-card-radius) !important;
     }
   }
 }
@@ -1595,7 +1614,7 @@
       }
 
       & :is(.tab-throbber, .tab-icon-pending, .tab-icon-image, .tab-sharing-icon-overlay, .tab-icon-overlay) {
-        margin-inline: 0 12px !important;
+        margin-inline: 0 var(--zc-tab-icon-gap, 12px) !important;
       }
 
       &[zen-pinned-changed="true"] > .tab-stack > .tab-content > .tab-icon-stack {
@@ -1629,6 +1648,18 @@
       color: var(--zc-muted) !important;
       fill: var(--zc-muted) !important;
     }
+  }
+}
+
+/* Compact rows in the expanded sidebar, with the Library's text size.
+   Set on the space, so Essentials and the collapsed sidebar's square tabs
+   keep their own sizes. */
+:root:not([zen-private-window="true"]) #navigator-toolbox[zen-sidebar-expanded="true"] zen-workspace {
+  --tab-min-height: 30px !important;
+
+  & .tab-label,
+  & #tabs-newtab-button .toolbarbutton-text {
+    font-size: 13px !important;
   }
 }
 
@@ -1678,12 +1709,181 @@
   margin: var(--zen-element-separation) !important;
   background: var(--zc-dock) !important;
   border: 1px solid var(--zc-dock-line) !important;
-  border-radius: var(--zc-radius) !important;
+  border-radius: var(--zc-card-radius) !important;
   corner-shape: round !important;
 
   /* The frame-colored toolbar background would cover the card */
   & #zen-toolbar-background {
     visibility: hidden !important;
+  }
+}
+
+/* Cards: Essentials, the tabs and the footer are three islands, open or
+   collapsed, so the toolbox itself is bare. The sidebar floating over a
+   page in compact mode stays one card: there --zc-island is unset, and the
+   parts keep their places on it.
+   The islands are drawn on ::before layers behind Zen's own boxes,
+   because Zen places the tabs by the height of the Essentials box
+   (inline padding on zen-workspace): the gap under the Essentials island
+   is part of that box, so it goes when there are no Essentials. */
+@media not -moz-pref("mod.zencard.surface", "flat") {
+  :root:not([inDOMFullscreen="true"], [popup-window], [customizing], [zen-private-window="true"]) #navigator-toolbox#navigator-toolbox[zen-sidebar-expanded="true"],
+  :root:not([zen-compact-mode="true"], [inDOMFullscreen="true"], [popup-window], [customizing], [zen-private-window="true"]) #navigator-toolbox#navigator-toolbox,
+  :root[zen-compact-mode="true"]:not([inDOMFullscreen="true"], [popup-window], [customizing], [zen-private-window="true"]) #navigator-toolbox#navigator-toolbox[animate="true"] {
+    padding-block: 0 !important;
+
+    /* With the top toolbar, Zen keeps a row for buttons above Essentials
+       even when it holds none; without it, the first island lines up with
+       the toolbar. (macOS puts its window buttons there.) */
+    @media not (-moz-platform: macos) {
+      & #zen-sidebar-top-buttons:not(:has(#zen-sidebar-top-buttons-customization-target > :not(#zen-sidebar-top-buttons-separator), .titlebar-buttonbox-container)) {
+        display: none !important;
+      }
+    }
+
+    /* The islands set their own gaps */
+    & #TabsToolbar {
+      gap: 0 !important;
+    }
+
+    & .zen-essentials-container:not(:empty) {
+      isolation: isolate !important;
+      padding: 8px 8px calc(8px + var(--zen-element-separation)) !important;
+
+      &::before {
+        content: "" !important;
+        position: absolute !important;
+        inset: 0 0 var(--zen-element-separation) !important;
+        z-index: -1 !important;
+        border-radius: var(--zc-card-radius) !important;
+        background: var(--zc-island, transparent) !important;
+        box-shadow: inset 0 0 0 1px var(--zc-island-line, transparent) !important;
+      }
+    }
+
+    /* The layer starts where the tabs do (its place in the flow, as
+       "top" is auto) and runs past the end; the space clips it there with
+       the bottom corners */
+    & zen-workspace {
+      isolation: isolate !important;
+      overflow: hidden !important;
+      border-radius: 0 0 var(--zc-card-radius) var(--zc-card-radius) !important;
+
+      &::before {
+        content: "" !important;
+        position: absolute !important;
+        inset-inline: 0 !important;
+        height: 100% !important;
+        z-index: -1 !important;
+        border-radius: var(--zc-card-radius) var(--zc-card-radius) 0 0 !important;
+        background: var(--zc-island, transparent) !important;
+        box-shadow: inset 0 0 0 1px var(--zc-island-line, transparent) !important;
+      }
+    }
+
+    /* The border's bottom edge, where the space clips the layer above */
+    & zen-workspace::after {
+      content: "" !important;
+      position: absolute !important;
+      inset: auto 0 0 !important;
+      box-sizing: border-box !important;
+      height: var(--zc-card-radius) !important;
+      z-index: -1 !important;
+      border: 1px solid var(--zc-island-line, transparent) !important;
+      border-top: none !important;
+      border-radius: 0 0 var(--zc-card-radius) var(--zc-card-radius) !important;
+    }
+
+    /* Zen never sets this padding under 2px, which put the tabs' island
+       2px below the toolbar's when there are no Essentials */
+    & zen-workspace[style*="padding-top: 2px"] {
+      padding-top: 0 !important;
+    }
+
+    & #zen-sidebar-foot-buttons {
+      margin: var(--zen-element-separation) calc(-1 * var(--zen-toolbox-padding)) 0 !important;
+      width: calc(100% + 2 * var(--zen-toolbox-padding)) !important;
+      box-sizing: border-box !important;
+      padding: 6px 8px !important;
+      border-radius: var(--zc-card-radius) !important;
+      background: var(--zc-island, transparent) !important;
+      box-shadow: inset 0 0 0 1px var(--zc-island-line, transparent) !important;
+    }
+  }
+
+  /* Docked, or sliding out of its dock */
+  :root:not([zen-compact-mode="true"], [inDOMFullscreen="true"], [popup-window], [customizing], [zen-private-window="true"]) #navigator-toolbox#navigator-toolbox,
+  :root[zen-compact-mode="true"]:not([inDOMFullscreen="true"], [popup-window], [customizing], [zen-private-window="true"]) #navigator-toolbox#navigator-toolbox[animate="true"] {
+    --zc-island: var(--zc-dock);
+    --zc-island-line: var(--zc-dock-line);
+    background: transparent !important;
+    border-width: 0 !important;
+  }
+
+  /* Compact mode hiding only the toolbar leaves the sidebar docked */
+  @media not (-moz-pref("zen.view.compact.hide-tabbar") or -moz-pref("zen.view.use-single-toolbar")) {
+    :root[zen-compact-mode="true"]:not([inDOMFullscreen="true"], [popup-window], [customizing], [zen-private-window="true"]) #navigator-toolbox#navigator-toolbox[zen-sidebar-expanded="true"] {
+      --zc-island: var(--zc-dock);
+      --zc-island-line: var(--zc-dock-line);
+      background: transparent !important;
+      border-width: 0 !important;
+
+      /* Zen's room for the hidden toolbar; the first island lines up with
+         the page instead */
+      & #titlebar {
+        margin-top: 0 !important;
+      }
+    }
+  }
+
+  /* The same islands with the sidebar collapsed, 50px wide with 6px around
+     its 38px squares. (The third id outranks the block above.) */
+  :root:not([zen-sidebar-expanded="true"], [zen-compact-mode="true"], [inDOMFullscreen="true"], [popup-window], [customizing], [zen-private-window="true"]) #navigator-toolbox#navigator-toolbox#navigator-toolbox {
+    /* Zen's room for a toolbar running over the sidebar; here it's a card
+       beside it, so the first island lines up with it */
+    & #titlebar {
+      padding-top: 0 !important;
+    }
+
+    /* 5px of Zen's that would widen the gap above the footer */
+    & #TabsToolbar-customization-target {
+      padding-bottom: 0 !important;
+    }
+
+    & .zen-essentials-container:not(:empty) {
+      padding: 6px 6px calc(6px + var(--zen-element-separation)) !important;
+    }
+
+    & #zen-sidebar-foot-buttons {
+      margin-inline: 0 !important;
+      width: 100% !important;
+      padding: 6px 0 !important;
+    }
+  }
+
+  /* Sidebar-only layout: the address field is an island too, as wide as
+     the others and a gap above them */
+  :root:is([zen-single-toolbar="true"], [zc-customize-layout="single"]):not([zen-private-window="true"]) #urlbar {
+    --zc-field: var(--zc-dock);
+    --zc-field-hover: color-mix(in srgb, var(--zc-text) 7%, var(--zc-dock));
+    --zc-field-line: var(--zc-dock-line);
+    --zc-field-line-hover: var(--zc-dock-line);
+
+    &:not([breakout-extend]) > .urlbar-background {
+      border-radius: var(--zc-card-radius) !important;
+    }
+  }
+
+  :root[zen-single-toolbar="true"]:not([zen-compact-mode="true"], [customizing], [zen-private-window="true"]) #navigator-toolbox[zen-sidebar-expanded="true"] #urlbar-container {
+    margin-inline: calc(-1 * var(--zen-toolbox-padding)) !important;
+    width: calc(100% + 2 * var(--zen-toolbox-padding)) !important;
+    max-width: none !important;
+  }
+
+  /* Zen gives the toolbar a fixed height, so the gap goes on it rather
+     than on the field */
+  :root[zen-single-toolbar="true"]:not([zen-compact-mode="true"], [customizing], [zen-private-window="true"]) #navigator-toolbox[zen-sidebar-expanded="true"] #nav-bar {
+    margin-bottom: calc(var(--zen-element-separation) + 1px) !important;
   }
 }
 
@@ -1738,7 +1938,7 @@
 
   & zen-workspace:not([collapsedpinnedtabs]) .zen-current-workspace-indicator:not(:hover) .zen-current-workspace-indicator-stack {
     opacity: 0 !important;
-    margin-inline-end: calc(-1 * (var(--indicator-gap) + 16px)) !important;
+    margin-inline-end: calc(-1 * (var(--zen-workspace-indicator-gap) + 16px)) !important;
   }
 
   & .zen-current-workspace-indicator-stack {
@@ -1750,6 +1950,192 @@
   & .pinned-tabs-container-separator {
     --zen-pinned-separator-color: transparent !important;
   }
+}
+
+/* Cards, sidebar expanded: every row in a space (the icon row, the space's
+   name, tabs, New Tab) starts on the same left edge, 8px inside the card
+   with 10px to its icon. Rows are 32px with 2px between them. */
+@media not -moz-pref("mod.zencard.surface", "flat") {
+  :root:not([zen-private-window="true"]) #navigator-toolbox[zen-sidebar-expanded="true"] zen-workspace {
+    --tab-min-height: 32px !important;
+    --tab-margin-block: 1px !important;
+    --tab-padding-inline: 11px !important;
+    --zc-tab-icon-gap: 10px;
+
+    /* The tab's own 1px margin (above) makes it 8px */
+    & .zen-workspace-pinned-tabs-section,
+    & .zen-workspace-normal-tabs-section {
+      padding-inline: 7px !important;
+    }
+
+    & #tabs-newtab-button {
+      margin-block: 1px !important;
+      padding-inline-start: 10px !important;
+
+      & .toolbarbutton-icon {
+        margin-inline: 0 !important;
+      }
+
+      & .toolbarbutton-text {
+        padding-inline-start: 10px !important;
+      }
+    }
+
+    /* Zen keeps 22px here for the Clear button that shows on hover, which
+       reads as a hole under the name. It only stays where it separates
+       pinned tabs from the rest; Zen's shortcut clears tabs either way.
+       (Nothing before Zen's start marker means nothing is pinned;
+       [haspinnedtabs] can stay on after the last one leaves.) */
+    & .space-fake-collapsible-start:first-child + .pinned-tabs-container-separator {
+      height: 0 !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+  }
+
+  /* The space's name labels the tabs under it, with an arrow for its menu:
+     Zen's own menu button, which it only shows on hover and at the far
+     end of the row. */
+  :root[zen-sidebar-expanded="true"]:not([zen-unsynced-window], [zen-private-window="true"]) #navigator-toolbox .zen-current-workspace-indicator {
+    min-height: 28px !important;
+    max-height: 28px !important;
+    margin-top: 6px !important;
+    padding-inline: 18px 8px !important;
+
+    & .zen-current-workspace-indicator-name {
+      flex: 0 1 auto !important;
+      font-size: 12px !important;
+      font-weight: 500 !important;
+    }
+
+    /* One arrow at a time. Zen also shows a folding arrow (or the space's
+       icon) before the name on hover; clicking the name still folds the
+       pinned tabs, and that arrow only shows while they are folded, in
+       place of the menu's (right-click opens the menu too). */
+    zen-workspace:not([collapsedpinnedtabs]) & .zen-current-workspace-indicator-stack {
+      opacity: 0 !important;
+      margin-inline-end: calc(-1 * (var(--zen-workspace-indicator-gap) + 16px)) !important;
+    }
+
+    zen-workspace[collapsedpinnedtabs] & .zen-workspaces-actions {
+      display: none !important;
+    }
+
+    & .zen-workspaces-actions {
+      visibility: visible !important;
+      opacity: 1 !important;
+      margin-inline: calc(4px - var(--zen-workspace-indicator-gap)) auto !important;
+      padding: 0 !important;
+      list-style-image: url("chrome://browser/skin/zen-icons/arrow-down.svg") !important;
+
+      & .toolbarbutton-icon {
+        width: 20px !important;
+        height: 20px !important;
+        margin: 0 !important;
+      }
+    }
+  }
+
+  /* The icon row, added by the script: with it, New Tab is its first
+     button and the one in the list would be a second */
+  :root:not([zen-private-window="true"]) #navigator-toolbox[zen-sidebar-expanded="true"] zen-workspace[zc-actions] {
+    & > .zc-space-actions {
+      display: flex !important;
+    }
+
+    & #tabs-newtab-button {
+      display: none !important;
+    }
+  }
+
+  /* Collapsed: the row becomes a column with New Tab and the address bar.
+     The space's letter goes (its menu is a right-click on these buttons),
+     and so does the divider, for a plain gap after pinned tabs. */
+  :root:not([zen-sidebar-expanded="true"], [zen-private-window="true"]) #navigator-toolbox zen-workspace {
+    &[zc-actions] {
+      & > .zc-space-actions {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        padding: 6px 0 8px !important;
+
+        & > toolbarbutton {
+          flex: none !important;
+          width: var(--tab-collapsed-background-width, 38px) !important;
+          height: 36px !important;
+        }
+
+        & > :not([zc-action="new-tab"], [zc-action="search"]) {
+          display: none !important;
+        }
+      }
+
+      & > .zen-current-workspace-indicator,
+      & #tabs-newtab-button {
+        display: none !important;
+      }
+    }
+
+    & .pinned-tabs-container-separator {
+      height: 8px !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    & .space-fake-collapsible-start:first-child + .pinned-tabs-container-separator {
+      height: 0 !important;
+    }
+  }
+}
+
+.zc-space-actions {
+  display: none;
+  flex: none !important;
+  gap: 4px !important;
+  padding: 8px 8px 0 !important;
+  -moz-window-dragging: no-drag !important;
+
+  & > toolbarbutton {
+    appearance: none !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    height: 32px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 8px !important;
+    background: color-mix(in srgb, var(--zc-text) 4%, transparent) !important;
+    color: var(--zc-muted) !important;
+    fill: currentColor !important;
+    -moz-context-properties: fill, fill-opacity !important;
+    transition: background-color 0.15s ease, color 0.15s ease !important;
+
+    &:hover {
+      background: color-mix(in srgb, var(--zc-text) 9%, transparent) !important;
+      color: var(--zc-text) !important;
+    }
+
+    &:active {
+      background: color-mix(in srgb, var(--zc-text) 13%, transparent) !important;
+    }
+
+    & > .toolbarbutton-icon {
+      width: 16px !important;
+      height: 16px !important;
+      margin: 0 !important;
+    }
+
+    & > .toolbarbutton-text {
+      display: none !important;
+    }
+  }
+
+  & > [zc-action="new-tab"] { list-style-image: url("chrome://browser/skin/zen-icons/plus.svg") !important; }
+  & > [zc-action="search"] { list-style-image: url("chrome://browser/skin/zen-icons/search-glass.svg") !important; }
+  & > [zc-action="history"] { list-style-image: url("chrome://browser/skin/zen-icons/history.svg") !important; }
+  & > [zc-action="downloads"] { list-style-image: url("chrome://browser/skin/zen-icons/downloads.svg") !important; }
+  & > [zc-action="extensions"] { list-style-image: url("chrome://browser/skin/zen-icons/extension.svg") !important; }
 }
 
 /* Segmented space switcher: the space icons sit in one rounded track,
