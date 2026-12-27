@@ -40,10 +40,13 @@ Zen's source (`zen-browser/desktop`) is the reference: check selectors there bef
 
 - Little window (`:root[zen-little-window]`, `zen-little-window.css`): Zen hides the sidebar and sets `--zen-element-separation` to about 0; the theme restores 8px. The script leaves the window buttons in `#nav-bar` there (the sidebar it moves them to is hidden). Opened without a page it is only an address bar (`[zen-little-window-urlbar-only]`), sized by Zen from `#urlbar`'s height, and it closes when it loses focus.
 
+- Settings window (`zen-settings-window.xhtml`, Zen 1.25+): its own document and styles (`--zen-settings-*`, `AccentColor`, and separate `--zen-settings-win-*` variables and rules for Windows), see-through under `-moz-windows-mica` and on macOS. The theme makes it solid through an `@-moz-document` block at the end of `chrome.css`; the dialogs inside it are frames styled by `content.css`. On Linux the root stays clear, because Zen's rounded corners need it.
+
 ## Pitfalls already hit
 
 - Menu items without an image have a hidden `.menu-icon`; menus with a checkable or iconic item show it empty, as a gutter, so a visible `.menu-icon` doesn't mean the item has an icon. The space menu (`#zenWorkspaceMoreActions`) sets icons through its `content`.
 - Testing: never launch a test instance from the installed Zen folder, as a waiting update gets installed under the user's open browser. Copy the folder, add `distribution/policies.json` with `DisableAppUpdate`, and use a throwaway profile (`--headless --no-remote --marionette`, `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1`). For real popups, run it in a nested `kwin_wayland --virtual` (a copy with that exact name) under `dbus-run-session --config-file` with a bus config that has no service folders; otherwise KDE's portal helper starts in there, crashes, and the user gets a crash notice each time.
+- A window from `ZenSettings.open()` first holds a blank document that already reads as `complete`; a test that loads the sheet then loses it. Wait for `gZenSettingsWindow`.
 - `browser.drawSnapshot` flushes the page's layout first; on a page still loading, that starts layout before its stylesheets arrive and the page shows unstyled for a moment. Don't snapshot pages from the chrome while `browser.webProgress.isLoadingDocument` (the removed site tint ran into this).
 - Variables like `--toolbar-field-color` resolve on `:root`, so recoloring part of the toolbar means redeclaring them there.
 - With `layout.css.corner-shape.enabled`, Zen gives every element squircle corners; anything along a card edge needs `corner-shape: round`, and children inside a 1px border need `radius - 1px`.
