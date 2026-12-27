@@ -2938,6 +2938,22 @@ slot[part="content"]:only-child {
     }
   }
 
+  /* On Windows the close button is only as tall as its content, which is
+     just the dot, so it sat against the window's edge. A square the
+     height of the space above the title, with the dot in its middle. */
+  @media (-moz-platform: windows) {
+    :root:not([zen-private-window="true"]) {
+      & .titlebar-buttonbox {
+        padding: 0 !important;
+      }
+
+      & .titlebar-close {
+        width: 40px !important;
+        height: 40px !important;
+      }
+    }
+  }
+
   /* macOS draws its own sidebar material here */
   #zen-settings-sidebar {
     appearance: none !important;
