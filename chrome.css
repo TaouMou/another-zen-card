@@ -159,6 +159,8 @@
   /* Essentials and Zen's other quiet boxes */
   --zc-element: var(--zc-surface);
   --zc-element-hover: var(--zc-raised);
+  /* From the sidebar's edge to its rows: an island's padding */
+  --zc-row-inset: 8px;
 }
 
 /* Wider gaps between the islands, unless the user picked their own size
@@ -188,6 +190,9 @@
     --zc-field-line-hover: transparent;
     --zc-element: var(--zc-field);
     --zc-element-hover: var(--zc-field-hover);
+    /* No islands: as far in as Zen puts Essentials, so they line up
+       (its padding and the tab's margin) */
+    --zc-row-inset: calc(var(--zen-toolbox-padding, 6px) + 1px);
   }
 }
 
@@ -1651,12 +1656,8 @@
   }
 }
 
-/* Compact rows in the expanded sidebar, with the Library's text size.
-   Set on the space, so Essentials and the collapsed sidebar's square tabs
-   keep their own sizes. */
+/* The Library's text size for the rows in the expanded sidebar */
 :root:not([zen-private-window="true"]) #navigator-toolbox[zen-sidebar-expanded="true"] zen-workspace {
-  --tab-min-height: 30px !important;
-
   & .tab-label,
   & #tabs-newtab-button .toolbarbutton-text {
     font-size: 13px !important;
@@ -1952,139 +1953,137 @@
   }
 }
 
-/* Cards, sidebar expanded: every row in a space (the icon row, the space's
-   name, tabs, New Tab) starts on the same left edge, 8px inside the card
-   with 10px to its icon. Rows are 32px with 2px between them. */
-@media not -moz-pref("mod.zencard.surface", "flat") {
-  :root:not([zen-private-window="true"]) #navigator-toolbox[zen-sidebar-expanded="true"] zen-workspace {
-    --tab-min-height: 32px !important;
-    --tab-margin-block: 1px !important;
-    --tab-padding-inline: 11px !important;
-    --zc-tab-icon-gap: 10px;
+/* Sidebar expanded: every row in a space (the icon row, the space's name,
+   tabs, New Tab) starts on the same left edge, --zc-row-inset from the
+   space's, with 10px to its icon. Rows are 32px with 2px between them. */
+:root:not([zen-private-window="true"]) #navigator-toolbox[zen-sidebar-expanded="true"] zen-workspace {
+  --tab-min-height: 32px !important;
+  --tab-margin-block: 1px !important;
+  --tab-padding-inline: 11px !important;
+  --zc-tab-icon-gap: 10px;
 
-    /* The tab's own 1px margin (above) makes it 8px */
-    & .zen-workspace-pinned-tabs-section,
-    & .zen-workspace-normal-tabs-section {
-      padding-inline: 7px !important;
+  /* The tab's own 1px margin (above) makes up the rest */
+  & .zen-workspace-pinned-tabs-section,
+  & .zen-workspace-normal-tabs-section {
+    padding-inline: calc(var(--zc-row-inset) - 1px) !important;
+  }
+
+  & #tabs-newtab-button {
+    margin-block: 1px !important;
+    padding-inline-start: 10px !important;
+
+    & .toolbarbutton-icon {
+      margin-inline: 0 !important;
     }
 
-    & #tabs-newtab-button {
-      margin-block: 1px !important;
+    & .toolbarbutton-text {
       padding-inline-start: 10px !important;
-
-      & .toolbarbutton-icon {
-        margin-inline: 0 !important;
-      }
-
-      & .toolbarbutton-text {
-        padding-inline-start: 10px !important;
-      }
-    }
-
-    /* Zen keeps 22px here for the Clear button that shows on hover, which
-       reads as a hole under the name. It only stays where it separates
-       pinned tabs from the rest; Zen's shortcut clears tabs either way.
-       (Nothing before Zen's start marker means nothing is pinned;
-       [haspinnedtabs] can stay on after the last one leaves.) */
-    & .space-fake-collapsible-start:first-child + .pinned-tabs-container-separator {
-      height: 0 !important;
-      opacity: 0 !important;
-      pointer-events: none !important;
     }
   }
 
-  /* The space's name labels the tabs under it, with an arrow for its menu:
-     Zen's own menu button, which it only shows on hover and at the far
-     end of the row. */
-  :root[zen-sidebar-expanded="true"]:not([zen-unsynced-window], [zen-private-window="true"]) #navigator-toolbox .zen-current-workspace-indicator {
-    min-height: 28px !important;
-    max-height: 28px !important;
-    margin-top: 6px !important;
-    padding-inline: 18px 8px !important;
+  /* Zen keeps 22px here for the Clear button that shows on hover, which
+     reads as a hole under the name. It only stays where it separates
+     pinned tabs from the rest; Zen's shortcut clears tabs either way.
+     (Nothing before Zen's start marker means nothing is pinned;
+     [haspinnedtabs] can stay on after the last one leaves.) */
+  & .space-fake-collapsible-start:first-child + .pinned-tabs-container-separator {
+    height: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}
 
-    & .zen-current-workspace-indicator-name {
-      flex: 0 1 auto !important;
-      font-size: 12px !important;
-      font-weight: 500 !important;
-    }
+/* The space's name labels the tabs under it, with an arrow for its menu:
+   Zen's own menu button, which it only shows on hover and at the far
+   end of the row. */
+:root[zen-sidebar-expanded="true"]:not([zen-unsynced-window], [zen-private-window="true"]) #navigator-toolbox .zen-current-workspace-indicator {
+  min-height: 28px !important;
+  max-height: 28px !important;
+  margin-top: 6px !important;
+  padding-inline: calc(var(--zc-row-inset) + 10px) 8px !important;
 
-    /* One arrow at a time. Zen also shows a folding arrow (or the space's
-       icon) before the name on hover; clicking the name still folds the
-       pinned tabs, and that arrow only shows while they are folded, in
-       place of the menu's (right-click opens the menu too). */
-    zen-workspace:not([collapsedpinnedtabs]) & .zen-current-workspace-indicator-stack {
-      opacity: 0 !important;
-      margin-inline-end: calc(-1 * (var(--zen-workspace-indicator-gap) + 16px)) !important;
-    }
-
-    zen-workspace[collapsedpinnedtabs] & .zen-workspaces-actions {
-      display: none !important;
-    }
-
-    & .zen-workspaces-actions {
-      visibility: visible !important;
-      opacity: 1 !important;
-      margin-inline: calc(4px - var(--zen-workspace-indicator-gap)) auto !important;
-      padding: 0 !important;
-      list-style-image: url("chrome://browser/skin/zen-icons/arrow-down.svg") !important;
-
-      & .toolbarbutton-icon {
-        width: 20px !important;
-        height: 20px !important;
-        margin: 0 !important;
-      }
-    }
+  & .zen-current-workspace-indicator-name {
+    flex: 0 1 auto !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
   }
 
-  /* The icon row, added by the script: with it, New Tab is its first
-     button and the one in the list would be a second */
-  :root:not([zen-private-window="true"]) #navigator-toolbox[zen-sidebar-expanded="true"] zen-workspace[zc-actions] {
+  /* One arrow at a time. Zen also shows a folding arrow (or the space's
+     icon) before the name on hover; clicking the name still folds the
+     pinned tabs, and that arrow only shows while they are folded, in
+     place of the menu's (right-click opens the menu too). */
+  zen-workspace:not([collapsedpinnedtabs]) & .zen-current-workspace-indicator-stack {
+    opacity: 0 !important;
+    margin-inline-end: calc(-1 * (var(--zen-workspace-indicator-gap) + 16px)) !important;
+  }
+
+  zen-workspace[collapsedpinnedtabs] & .zen-workspaces-actions {
+    display: none !important;
+  }
+
+  & .zen-workspaces-actions {
+    visibility: visible !important;
+    opacity: 1 !important;
+    margin-inline: calc(4px - var(--zen-workspace-indicator-gap)) auto !important;
+    padding: 0 !important;
+    list-style-image: url("chrome://browser/skin/zen-icons/arrow-down.svg") !important;
+
+    & .toolbarbutton-icon {
+      width: 20px !important;
+      height: 20px !important;
+      margin: 0 !important;
+    }
+  }
+}
+
+/* The icon row, added by the script: with it, New Tab is its first
+   button and the one in the list would be a second */
+:root:not([zen-private-window="true"]) #navigator-toolbox[zen-sidebar-expanded="true"] zen-workspace[zc-actions] {
+  & > .zc-space-actions {
+    display: flex !important;
+  }
+
+  & #tabs-newtab-button {
+    display: none !important;
+  }
+}
+
+/* Collapsed: the row becomes a column with New Tab and the address bar.
+   The space's letter goes (its menu is a right-click on these buttons),
+   and so does the divider, for a plain gap after pinned tabs. */
+:root:not([zen-sidebar-expanded="true"], [zen-private-window="true"]) #navigator-toolbox zen-workspace {
+  &[zc-actions] {
     & > .zc-space-actions {
       display: flex !important;
-    }
+      flex-direction: column !important;
+      align-items: center !important;
+      padding: 6px 0 8px !important;
 
-    & #tabs-newtab-button {
-      display: none !important;
-    }
-  }
-
-  /* Collapsed: the row becomes a column with New Tab and the address bar.
-     The space's letter goes (its menu is a right-click on these buttons),
-     and so does the divider, for a plain gap after pinned tabs. */
-  :root:not([zen-sidebar-expanded="true"], [zen-private-window="true"]) #navigator-toolbox zen-workspace {
-    &[zc-actions] {
-      & > .zc-space-actions {
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: center !important;
-        padding: 6px 0 8px !important;
-
-        & > toolbarbutton {
-          flex: none !important;
-          width: var(--tab-collapsed-background-width, 38px) !important;
-          height: 36px !important;
-        }
-
-        & > :not([zc-action="new-tab"], [zc-action="search"]) {
-          display: none !important;
-        }
+      & > toolbarbutton {
+        flex: none !important;
+        width: var(--tab-collapsed-background-width, 38px) !important;
+        height: 36px !important;
       }
 
-      & > .zen-current-workspace-indicator,
-      & #tabs-newtab-button {
+      & > :not([zc-action="new-tab"], [zc-action="search"]) {
         display: none !important;
       }
     }
 
-    & .pinned-tabs-container-separator {
-      height: 8px !important;
-      opacity: 0 !important;
-      pointer-events: none !important;
+    & > .zen-current-workspace-indicator,
+    & #tabs-newtab-button {
+      display: none !important;
     }
+  }
 
-    & .space-fake-collapsible-start:first-child + .pinned-tabs-container-separator {
-      height: 0 !important;
-    }
+  & .pinned-tabs-container-separator {
+    height: 8px !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  & .space-fake-collapsible-start:first-child + .pinned-tabs-container-separator {
+    height: 0 !important;
   }
 }
 
@@ -2092,7 +2091,7 @@
   display: none;
   flex: none !important;
   gap: 4px !important;
-  padding: 8px 8px 0 !important;
+  padding: 8px var(--zc-row-inset) 0 !important;
   -moz-window-dragging: no-drag !important;
 
   & > toolbarbutton {
