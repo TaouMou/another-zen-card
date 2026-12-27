@@ -564,6 +564,15 @@
 :root:not([zen-private-window="true"]) {
   & #urlbar[breakout-extend] .urlbar-background {
     background-color: var(--zc-page) !important;
+    backdrop-filter: none !important;
+  }
+
+  /* Zen blurs what's behind its open bar, and keeps a black (or white) box
+     under the window's background for that blur. The box shows through the
+     soft window background, sometimes at a size from before the theme's own
+     sizing. The theme's bar has no blur, so it needs neither. */
+  & #zen-urlbar-underlay {
+    display: none !important;
   }
 
   & #urlbar:is([focused], [breakout-extend]) > .urlbar-background {
