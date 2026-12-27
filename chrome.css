@@ -1701,6 +1701,62 @@
   }
 }
 
+/* ---- Developer Mode ----
+   Zen turns it on by itself for local sites (localhost...): a toolbar
+   above the page, and a second line with the address in the tab. Zen
+   stripes the toolbar in the accent and outlines the tab in dashed
+   yellow. Here the toolbar is a plain strip in the page color whose first
+   icon has the accent, and the tab is a selected tab like any other. */
+:root:not([zen-private-window="true"]) {
+  & .zen-browser-toolbar[developer] {
+    color-scheme: var(--zc-scheme) !important;
+    color: var(--zc-text) !important;
+    background: var(--zc-page) !important;
+    border-bottom: 1px solid var(--zc-line) !important;
+
+    & .toolbarbutton-1 {
+      border-radius: 6px !important;
+      corner-shape: round !important;
+
+      & > .toolbarbutton-icon {
+        fill: var(--zc-muted) !important;
+        fill-opacity: 1 !important;
+      }
+
+      &:hover > .toolbarbutton-icon {
+        fill: var(--zc-text) !important;
+      }
+    }
+
+    & > .zen-browser-toolbar-developer-mark > .toolbarbutton-icon,
+    & > .zen-browser-toolbar-developer-mark:hover > .toolbarbutton-icon {
+      fill: var(--zc-accent) !important;
+    }
+
+    & toolbarseparator {
+      border-color: var(--zc-line) !important;
+    }
+  }
+
+  & .tabbrowser-tab[zen-developer-mode] > .tab-stack > .tab-background {
+    outline: none !important;
+  }
+
+  /* Zen moves both lines by the same 6px, which leaves them touching */
+  & .tabbrowser-tab[zen-developer-sublabel] {
+    & .tab-label {
+      transform: translateY(-7px) !important;
+    }
+
+    & .zen-tab-sublabel {
+      transform: translateY(-3px) !important;
+      font-size: 11px !important;
+      color: color-mix(in srgb, var(--zc-text) 70%, var(--zc-frame)) !important;
+      opacity: 1 !important;
+    }
+  }
+}
+
 /* ---- Sidebar ---- */
 
 /* Panel card: the sidebar is its own outlined card beside the page card,
