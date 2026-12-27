@@ -18,9 +18,9 @@
   "readme": "README.md",
   "preferences": "preferences.json",
   "author": "TaouMou",
-  "version": "0.9.8",
+  "version": "0.9.9",
   "tags": ["Theme"],
   "createdAt": "2026-10-31",
-  "updatedAt": "2026-12-27T21:37:24Z",
+  "updatedAt": "2026-12-27T21:42:01Z",
   "fork": ["zen"]
 }
