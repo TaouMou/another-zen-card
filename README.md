@@ -21,6 +21,7 @@ A solid theme for [Zen Browser](https://zen-browser.app).
 - **Ghost tabs**: tabs that aren't loaded yet are faded and grey
 - **Settings in a tab** (optional): the Settings button opens the full settings page in a tab instead of Zen's settings window (the script)
 - Optional serif or mono interface font
+- **Zen's settings window** is solid on every system, in the theme's colors, with the same buttons, fields and toggles as the settings pages
 - **Settings pages** (about:preferences, about:addons, about:config...) use the same palette. The Custom palette falls back to Warm graphite there
 
 Private windows keep Zen's own look.

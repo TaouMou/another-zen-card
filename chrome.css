@@ -564,6 +564,7 @@
 :root:not([zen-private-window="true"]) {
   & #urlbar[breakout-extend] .urlbar-background {
     background-color: var(--zc-page) !important;
+    backdrop-filter: none !important;
   }
 
   & #urlbar:is([focused], [breakout-extend]) > .urlbar-background {
@@ -3732,5 +3733,201 @@ slot[part="content"]:only-child {
   .playback-rate-preset {
     border-radius: 6px !important;
     corner-shape: round !important;
+  }
+}
+
+/* ---- Zen's settings window ----
+   Zen's own window (1.25+), a separate document that reads none of the
+   variables above: it has its own --zen-settings-* set, Windows' or
+   macOS's see-through backdrop, and AccentColor (the system's accent)
+   for main actions. It gets the look of the settings pages in
+   content.css, solid on every system: the list on the frame color, the
+   open section in the accent tint, and outlined cards on the page color.
+   The dialogs' pages inside are themed by content.css. A window opened
+   from a private window can't be told apart, so it gets this look too. */
+@-moz-document url("chrome://browser/content/zen-components/windows/zen-settings-window.xhtml") {
+  :root {
+    color-scheme: var(--zc-scheme) !important;
+    accent-color: var(--zc-accent) !important;
+    --focus-outline-color: var(--zc-accent) !important;
+
+    --zen-settings-background: var(--zc-page) !important;
+    --zen-settings-main-mica-background: var(--zc-page) !important;
+    --zen-settings-sidebar-background: var(--zc-frame) !important;
+    --zen-settings-sidebar-translucent-background: var(--zc-frame) !important;
+    --zen-settings-sidebar-tint-shadow: none !important;
+    --zen-settings-sidebar-border-color: transparent !important;
+    --zen-settings-sticky-background: var(--zc-surface) !important;
+    --zen-settings-card-background: var(--zc-surface) !important;
+    --zen-settings-win-card-background: var(--zc-surface) !important;
+    --zen-settings-win-card-border: var(--zc-line) !important;
+    --zen-settings-separator-color: var(--zc-line) !important;
+    --zen-settings-hover-background: color-mix(in srgb, var(--zc-text) 6%, transparent) !important;
+    --zen-settings-button-background: var(--zc-raised) !important;
+    --zen-settings-button-background-hover: color-mix(in srgb, var(--zc-text) 16%, var(--zc-frame)) !important;
+    --zen-settings-text-color: var(--zc-text) !important;
+    --zen-settings-subtitle-color: var(--zc-text) !important;
+    --zen-settings-muted-color: color-mix(in srgb, var(--zc-text) 62%, var(--zc-frame)) !important;
+    --zen-settings-success-color: var(--zc-success) !important;
+    --zen-settings-warning-color: var(--zc-warning) !important;
+    --zen-settings-heart-color: var(--zc-accent) !important;
+    --zen-settings-drop-before-shadow: inset 0 2px 0 var(--zc-accent) !important;
+    --zen-settings-drop-after-shadow: inset 0 -2px 0 var(--zc-accent) !important;
+    --zen-settings-art-key-face: var(--zc-raised) !important;
+    --zen-settings-art-key-edge: color-mix(in srgb, var(--zc-accent) 60%, var(--zc-frame)) !important;
+    --zen-settings-art-key-color: var(--zc-tint-text) !important;
+    /* Buttons sit on cards here, where the line color is too close to
+       their fill to show */
+    --zc-button-line: color-mix(in srgb, var(--zc-text) 20%, var(--zc-frame));
+    --zc-button-line-hover: color-mix(in srgb, var(--zc-text) 32%, var(--zc-frame));
+    --zen-dialog-border-color: var(--zc-line) !important;
+  }
+
+  /* Covers the see-through backdrop. Not on Linux, where Zen leaves the
+     window itself clear so its rounded corners show. */
+  @media (-moz-platform: windows) or (-moz-platform: macos) {
+    :root {
+      background: var(--zc-page) !important;
+    }
+  }
+
+  /* On Windows the close button is only as tall as its content, which is
+     just the dot, so it sat against the window's edge. A square the
+     height of the space above the title, with the dot in its middle. */
+  @media (-moz-platform: windows) {
+    :root:not([zen-private-window="true"]) {
+      & .titlebar-buttonbox {
+        padding: 0 !important;
+      }
+
+      & .titlebar-close {
+        width: 40px !important;
+        height: 40px !important;
+      }
+    }
+  }
+
+  /* macOS draws its own sidebar material here */
+  #zen-settings-sidebar {
+    appearance: none !important;
+    background: var(--zc-frame) !important;
+  }
+
+  #zen-settings-filter-box {
+    background: var(--zc-page) !important;
+    box-shadow: inset 0 0 0 1px var(--zc-line) !important;
+  }
+
+  .zen-settings-category {
+    border-radius: 8px !important;
+  }
+
+  /* While filtering, Zen shows no section as open */
+  :root:not([data-filtering]) .zen-settings-category[aria-selected="true"] {
+    background: var(--zc-tint) !important;
+    color: var(--zc-tint-text) !important;
+    box-shadow: inset 0 0 0 1px var(--zc-tint-line) !important;
+  }
+
+  /* Only Windows' version has the outline */
+  .zen-settings-card {
+    border: 1px solid var(--zc-line) !important;
+    border-radius: 12px !important;
+  }
+
+  /* A list with nothing in it (no containers) would leave a line */
+  .zen-settings-card:empty {
+    display: none !important;
+  }
+
+  /* Outlines are drawn inside, so no button changes size */
+  .zen-settings-button {
+    border-radius: 8px !important;
+    box-shadow: inset 0 0 0 1px var(--zc-button-line) !important;
+
+    &:hover {
+      box-shadow: inset 0 0 0 1px var(--zc-button-line-hover) !important;
+    }
+  }
+
+  .zen-settings-keycap {
+    border-color: var(--zc-button-line) !important;
+  }
+
+  .zen-settings-button-primary {
+    background: var(--zc-tint) !important;
+    color: var(--zc-tint-text) !important;
+    box-shadow: inset 0 0 0 1px var(--zc-tint-line) !important;
+
+    &:hover {
+      background: var(--zc-tint-hover) !important;
+      box-shadow: inset 0 0 0 1px var(--zc-tint-line-hover) !important;
+    }
+  }
+
+  .zen-settings-input {
+    border-radius: 8px !important;
+    background: var(--zc-frame) !important;
+  }
+
+  .zen-settings-layout-option[aria-checked="true"] > img {
+    outline-color: var(--zc-accent) !important;
+  }
+
+  /* Dropdowns: inset fields, as on the settings pages. The chosen value
+     is bold inside the dropdown's shadow tree, through this token. */
+  menulist {
+    --font-weight-semibold: 400 !important;
+    appearance: none !important;
+    min-height: 30px !important;
+    padding-block: 0 !important;
+    padding-inline: 10px !important;
+    border: none !important;
+    border-radius: 8px !important;
+    background-color: var(--zc-frame) !important;
+    color: var(--zc-text) !important;
+    box-shadow: inset 0 0 0 1px var(--zc-line) !important;
+
+    &:is(:hover, [open]) {
+      box-shadow: inset 0 0 0 1px var(--zc-line-strong) !important;
+    }
+  }
+
+  /* Checkboxes and radios, as on the settings pages */
+  :is(input[type="checkbox"], .radio-check) {
+    appearance: none !important;
+    box-sizing: border-box !important;
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    border: 1px solid var(--zc-line-strong) !important;
+    border-radius: 4px !important;
+    background: transparent no-repeat center !important;
+    -moz-context-properties: fill !important;
+    fill: var(--zc-accent) !important;
+  }
+
+  .radio-check:not(input) {
+    border-radius: 50% !important;
+  }
+
+  :is(input[type="checkbox"]:checked, .radio-check[selected]) {
+    border-color: var(--zc-accent) !important;
+    background-color: color-mix(in srgb, var(--zc-accent) 18%, transparent) !important;
+  }
+
+  input[type="checkbox"]:checked {
+    background-image: url("chrome://global/skin/icons/check.svg") !important;
+    background-size: 12px !important;
+  }
+
+  .radio-check[selected] {
+    background-image: radial-gradient(circle, var(--zc-accent) 3.5px, transparent 4px) !important;
+  }
+
+  .zen-settings-dialog {
+    border-radius: 12px !important;
+    box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.55) !important;
   }
 }

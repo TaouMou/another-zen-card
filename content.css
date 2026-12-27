@@ -761,6 +761,14 @@
     }
   }
 
+  /* The selected row in lists (languages, exceptions...), which Firefox
+     fills with the system's highlight color */
+  richlistbox > richlistitem[selected] {
+    background-color: var(--zc-tint) !important;
+    color: var(--zc-text) !important;
+    outline-color: var(--zc-tint-line) !important;
+  }
+
   /* ---- Settings dialogs ----
      The box around Import browser data, Fonts, Exceptions and the other
      settings dialogs: a card like Sine's dialog, with a divider under
