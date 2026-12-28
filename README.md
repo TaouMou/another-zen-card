@@ -4,7 +4,7 @@ A solid theme for [Zen Browser](https://zen-browser.app).
 
 - **Fixed palettes** instead of the workspace gradient: no transparency, blur, grain or gradients unless you turn on the see-through background
 - **Two styles**: Cards floats everything as round islands on the window (Essentials, tabs, the sidebar's footer, the top toolbar and the page), each with a thin border; Flat puts the sidebar straight on the window, so the page is the one bright surface
-- **Quick buttons above your tabs**: the sidebar has two buttons, for a new tab and the address bar, and the space's name sits right above its tabs with an arrow for its menu. Collapsed, they stack; right-click them for the space's menu (the script adds the icons)
+- **Quick buttons above your tabs**: the sidebar has three buttons, for a new tab, reopening a closed tab and compact mode (in the sidebar-only layout, the address bar takes the place of reopening), and the space's name sits right above its tabs with an arrow for its menu. Collapsed, they stack; right-click them for the space's menu (the script adds the icons)
 - **See-through background** (optional): the blurred desktop shows through on Windows 11 and macOS, in the gaps around the cards, or behind the whole sidebar and toolbar in Flat. On Linux it needs a little setup (below). Everywhere else you get a subtle gradient. The cards and the page stay solid
 - **Page card**: the page is a card; the top toolbar matches the sidebar, as an island of its own in Cards and straight on the window in Flat
 - **Panel sidebar**: in Cards the sidebar is three islands beside the page (one when collapsed, or floating in compact mode), with a quiet space label, a segmented space switcher and plain line icons in the footer

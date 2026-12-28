@@ -582,12 +582,16 @@
   });
 
   // ---- Icon row above the tabs ----
-  // New Tab and the address bar, at the top of each space. chrome.css shows
-  // the row (collapsed, stacked) and hides the list's own New Tab for it.
+  // New Tab, Reopen Closed Tab and Compact Mode, at the top of each space.
+  // chrome.css shows the row (collapsed, stacked), hides the list's own New
+  // Tab for it, and shows Search in place of Reopen in the sidebar-only
+  // layout, where the address bar isn't always in view.
   // The buttons only name Zen's commands, so Zen decides what they do.
   const SPACE_ACTIONS = [
     ["new-tab", "cmd_newNavigatorTab", "tabs-toolbar-new-tab", "New Tab"],
     ["search", "Browser:OpenLocation", null, "Search"],
+    ["reopen", "History:UndoCloseTab", "toolbar-context-menu-reopen-closed-tabs", "Reopen Closed Tab"],
+    ["compact", "cmd_zenCompactModeToggle", "zen-toggle-compact-mode-button", "Compact Mode"],
   ];
   let spaceActionLabels = SPACE_ACTIONS.map(action => action[3]);
 
@@ -620,11 +624,13 @@
     }
   }
 
-  // The names in the browser's language, from Firefox's own menus
+  // The names in the browser's language, from Firefox's and Zen's own menus
   async function translateSpaceActions() {
     try {
+      // Firefox only loads this file when the menu first opens
+      MozXULElement.insertFTLIfNeeded("browser/toolbarContextMenu.ftl");
       const messages = await document.l10n.formatMessages(
-        SPACE_ACTIONS.map(action => ({ id: action[2] ?? "appmenuitem-history" }))
+        SPACE_ACTIONS.map(action => ({ id: action[2] ?? "appmenuitem-history", args: { tabCount: 1 } }))
       );
       spaceActionLabels = SPACE_ACTIONS.map(
         ([, , id, fallback], i) => (id && messages[i]?.attributes?.find(a => a.name === "label")?.value) || fallback

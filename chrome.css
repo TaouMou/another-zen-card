@@ -2205,7 +2205,7 @@
   }
 }
 
-/* Collapsed: the row becomes a column with New Tab and the address bar.
+/* Collapsed: the row becomes a column.
    The space's letter goes (its menu is a right-click on these buttons),
    and so does the divider, for a plain gap after pinned tabs. */
 :root:not([zen-sidebar-expanded="true"], [zen-private-window="true"]) #navigator-toolbox zen-workspace {
@@ -2285,6 +2285,15 @@
 
   & > [zc-action="new-tab"] { list-style-image: url("chrome://browser/skin/zen-icons/plus.svg") !important; }
   & > [zc-action="search"] { list-style-image: url("chrome://browser/skin/zen-icons/search-glass.svg") !important; }
+  & > [zc-action="reopen"] { list-style-image: url("chrome://browser/skin/zen-icons/u-turn-to-left.svg") !important; }
+  & > [zc-action="compact"] { list-style-image: url("chrome://browser/skin/zen-icons/sidebar.svg") !important; }
+}
+
+/* Three buttons in every layout: Search only where there is no top
+   toolbar with the address bar, in place of Reopen Closed Tab */
+:root:not([zen-single-toolbar="true"], [zc-customize-layout="single"]) .zc-space-actions > [zc-action="search"],
+:root:is([zen-single-toolbar="true"], [zc-customize-layout="single"]) .zc-space-actions > [zc-action="reopen"] {
+  display: none !important;
 }
 
 /* Segmented space switcher: the space icons sit in one rounded track,
