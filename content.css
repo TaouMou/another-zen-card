@@ -8,7 +8,7 @@
  *  Sine loads this as a user sheet into content pages. Sine's settings
  *  don't reach content pages, so the palette and mode are read with
  *  -moz-pref. The Custom palette can't pass its colors here and falls
- *  back to Warm graphite (following the Mode setting). Only these
+ *  back to Warm graphite (following Light or dark). Only these
  *  about: pages are matched, never websites or about:blank frames
  *  inside them.
  *
@@ -406,8 +406,9 @@
   /* ---- Sine's mod settings dialog ----
      A card like the browser's sidebar and page: the theme's border and
      corners, a quiet header with a bare close button, dropdowns and text
-     boxes as inset fields like the sidebar's address field, and Sine's
-     separators as small group labels. Color fields get a border in the
+     boxes as inset fields like the sidebar's address field, checkboxes
+     as switches, and Sine's separators as small labels above each group
+     of rows, which share a card. Color fields get a border in the
      color typed in them ("border": "value" in preferences.json), so
      their default border only applies when Sine hasn't set one. */
   dialog.sineItemPreferenceDialog {
@@ -474,13 +475,59 @@
     max-width: none !important;
     padding: 6px 16px 14px !important;
 
-    & > hbox {
-      min-height: 36px !important;
+    /* Rows next to each other form a card. Each has its own border,
+       overlapping its neighbor's, so a group still closes when Sine hides
+       its last row. */
+    & > hbox:not(#version-container) {
+      box-sizing: border-box !important;
+      min-height: 46px !important;
+      margin: 0 !important;
+      padding: 6px 12px !important;
+      gap: 16px !important;
       align-items: center !important;
+      justify-content: space-between !important;
+      border: 1px solid var(--zc-line) !important;
+      background: color-mix(in srgb, var(--zc-text) 2%, var(--zc-page)) !important;
+
+      &:not(hbox + hbox) {
+        border-start-start-radius: 10px !important;
+        border-start-end-radius: 10px !important;
+      }
+
+      &:is(hbox + hbox) {
+        margin-top: -1px !important;
+      }
+
+      &:not(:has(+ hbox)) {
+        border-end-start-radius: 10px !important;
+        border-end-end-radius: 10px !important;
+      }
     }
 
     & .sineItemPreferenceLabel {
+      flex: 1 !important;
+      min-width: 0 !important;
+      margin: 0 !important;
       font-weight: 400 !important;
+
+      /* A setting's description: the label's second line in
+         preferences.json, in *italics* (the only markup Sine allows) */
+      & > br + i:last-child {
+        color: var(--zc-muted) !important;
+        font-size: 12px !important;
+        font-style: normal !important;
+      }
+    }
+
+    & > hbox > :is(menulist, input[type="text"]) {
+      box-sizing: border-box !important;
+      flex: none !important;
+      min-width: 160px !important;
+      margin: 0 !important;
+    }
+
+    & > hbox > input[type="text"] {
+      width: 160px !important;
     }
 
     & input[type="text"] {
@@ -506,8 +553,31 @@
       }
     }
 
-    & .checkbox-check {
-      border-radius: 4px !important;
+    /* Checkboxes as switches at the end of the row, like Firefox's own
+       toggles. The dot is a background: the check is an image, which
+       can't have a pseudo-element. */
+    & .sineItemPreferenceCheckbox > checkbox {
+      order: 1 !important;
+      flex: none !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    & .sineItemPreferenceCheckbox .checkbox-check {
+      width: 32px !important;
+      height: 18px !important;
+      margin: 0 !important;
+      border-radius: 9px !important;
+      background-image: radial-gradient(circle, var(--zc-muted) 5.5px, transparent 6px) !important;
+      background-size: 16px 16px !important;
+      background-position: 0 50% !important;
+      transition: background-position 0.15s ease, background-color 0.15s ease, border-color 0.15s ease !important;
+
+      &[checked] {
+        background-image: radial-gradient(circle, var(--zc-accent) 5.5px, transparent 6px) !important;
+        background-position: 100% 50% !important;
+      }
     }
 
     /* Separators: a small muted label above each group instead of a
@@ -532,6 +602,26 @@
       background: none !important;
       color: var(--zc-muted) !important;
       font-size: 11px !important;
+    }
+  }
+
+  /* The Custom palette's rows only show with that palette, which ignores
+     Light or dark. Done here because Sine's own "conditions" don't apply
+     until a setting changes. */
+  @media not -moz-pref("mod.zencard.palette", "custom") {
+    .sineItemPreferenceDialogContent > :is(#mod-zencard-frame, #mod-zencard-text, #mod-zencard-accent, #mod-zencard-customlight) {
+      display: none !important;
+    }
+
+    .sineItemPreferenceDialogContent > #mod-zencard-mode {
+      border-end-start-radius: 10px !important;
+      border-end-end-radius: 10px !important;
+    }
+  }
+
+  @media -moz-pref("mod.zencard.palette", "custom") {
+    .sineItemPreferenceDialogContent > #mod-zencard-mode {
+      display: none !important;
     }
   }
 

@@ -5,7 +5,7 @@
   },
   {
     "property": "mod.zencard.palette",
-    "label": "Palette",
+    "label": "Palette\n*Custom adds your own colors here*",
     "type": "dropdown",
     "value": "string",
     "defaultValue": "warm",
@@ -31,7 +31,7 @@
   },
   {
     "property": "mod.zencard.mode",
-    "label": "Mode",
+    "label": "Light or dark\n*Auto follows Zen's setting*",
     "type": "dropdown",
     "value": "string",
     "defaultValue": "follow",
@@ -50,10 +50,6 @@
         "value": "light"
       }
     ]
-  },
-  {
-    "type": "separator",
-    "label": "Custom palette"
   },
   {
     "property": "mod.zencard.frame",
@@ -78,17 +74,17 @@
   },
   {
     "property": "mod.zencard.customlight",
-    "label": "Light palette",
+    "label": "Light palette\n*Turn on if your background is light*",
     "type": "checkbox",
     "defaultValue": false
   },
   {
     "type": "separator",
-    "label": "Interface"
+    "label": "Window"
   },
   {
     "property": "mod.zencard.surface",
-    "label": "Surface",
+    "label": "Style\n*Separate cards, or flat on the window*",
     "type": "dropdown",
     "value": "string",
     "defaultValue": "cards",
@@ -106,13 +102,13 @@
   },
   {
     "property": "mod.zencard.softbackground",
-    "label": "Soft window background",
+    "label": "See-through background\n*Your desktop tints the window*",
     "type": "checkbox",
     "defaultValue": false
   },
   {
     "property": "mod.zencard.font",
-    "label": "Font",
+    "label": "Font\n*For menus, tabs and buttons*",
     "type": "dropdown",
     "value": "string",
     "defaultValue": "system",
@@ -133,8 +129,12 @@
     ]
   },
   {
+    "type": "separator",
+    "label": "Tabs and address bar"
+  },
+  {
     "property": "mod.zencard.tabstyle",
-    "label": "Active tab",
+    "label": "Active tab\n*How the open tab stands out*",
     "type": "dropdown",
     "value": "string",
     "defaultValue": "fill",
@@ -153,21 +153,21 @@
         "value": "frost"
       },
       {
-        "label": "Bar",
+        "label": "Accent bar",
         "value": "ribbon"
       }
     ]
   },
   {
     "property": "mod.zencard.urlbar",
-    "label": "Address bar",
+    "label": "Address bar\n*In the top toolbar*",
     "type": "dropdown",
     "value": "string",
     "defaultValue": "ghost",
     "placeholder": false,
     "options": [
       {
-        "label": "Centered",
+        "label": "Plain",
         "value": "ghost"
       },
       {
@@ -181,24 +181,24 @@
     ]
   },
   {
-    "type": "separator",
-    "label": "Behavior"
-  },
-  {
     "property": "mod.zencard.noghosttabs",
-    "label": "Don't fade unloaded tabs",
+    "label": "Keep unloaded tabs bright\n*Otherwise they fade until you open them*",
     "type": "checkbox",
     "defaultValue": false
   },
   {
+    "type": "separator",
+    "label": "Behavior"
+  },
+  {
     "property": "mod.zencard.settingstab",
-    "label": "Open settings in a tab",
+    "label": "Open settings in a tab\n*Instead of Zen's settings window*",
     "type": "checkbox",
     "defaultValue": false
   },
   {
     "property": "mod.zencard.noanimations",
-    "label": "Turn off animations",
+    "label": "Turn off animations\n*Menus, panels and the sidebar appear at once*",
     "type": "checkbox",
     "defaultValue": false
   }

@@ -27,7 +27,7 @@
    elements are added (it slowed the first context menu after startup).
    Each palette is a plain :root rule, so the order below decides.
 
-   Light or dark comes from the Mode setting (mod.zencard.mode):
+   Light or dark comes from the Light or dark setting (mod.zencard.mode):
    "light" or "dark" force it; "follow" (the default, also when unset)
    follows Zen's own setting, zen.view.window.scheme (0 dark, 1 light,
    2 auto = the system). The same media query is used in content.css. */
@@ -106,7 +106,7 @@
 }
 
 /* Custom palette: its own colors, and its own light switch instead of
-   the Mode setting */
+   the Light or dark setting */
 @media -moz-pref("mod.zencard.palette", "custom") {
   :root {
     --zc-frame: var(--mod-zencard-frame, #1f1e1d);
@@ -150,8 +150,9 @@
   --zc-selected: var(--zc-surface);
   --zc-selected-essential: var(--zc-raised);
   --zc-selected-space-line: var(--zc-line);
-  /* The top toolbar's address field and the space switcher's track: no
-     box of their own on an island, only a wash on hover */
+  /* The space switcher's track and the sidebar's address field: no box
+     of their own on an island, only a wash on hover. The top toolbar's
+     address field sets its own (Address bar, below). */
   --zc-field: transparent;
   --zc-field-hover: color-mix(in srgb, var(--zc-text) 7%, transparent);
   --zc-field-line: transparent;
@@ -350,7 +351,7 @@
   }
 }
 
-/* Soft window background (a checkbox, off by default). Only the window's
+/* See-through background (a checkbox, off by default). Only the window's
    background changes; the cards and the page stay solid. A slight shift
    of the frame's own color, or, where Zen can blur what's behind the
    window (Windows 11's backdrop and macOS), the desktop through a tint of
@@ -597,7 +598,7 @@
   }
 }
 
-/* Centered compact address bar ("Full width" turns it off).
+/* Plain and Boxed: a compact address bar ("Full width" turns it off).
    A shorter box in the middle of the toolbar with the text centered.
    card-tint.uc.js also trims the text to just the domain. The bar
    that opens on a click has its own size (Open address bar, below). */
@@ -625,13 +626,16 @@
   }
 }
 
-/* Centered (the default): the address sits in a field on the toolbar,
-   the same field as the sidebar's address bar (a faint wash in Flat, an
-   outlined inset field in Cards). The domain is slightly dimmed until
-   the field is hovered or focused, when it brightens and the buttons
-   fade in. */
-@media not (-moz-pref("mod.zencard.urlbar", "full") or -moz-pref("mod.zencard.urlbar", "centered")) {
-  :root:not([zen-single-toolbar="true"], [zc-customize-layout="single"]):not([zen-private-window="true"]) #urlbar:not([breakout-extend]) {
+/* The address field on the top toolbar. Plain (the default) has no box in
+   Cards or Flat, only a wash on hover. The open bar (Typing in the
+   toolbar's field, below) uses the same colors. */
+:root:not([zen-single-toolbar="true"], [zc-customize-layout="single"]):not([zen-private-window="true"]) #urlbar {
+  --zc-field: transparent;
+  --zc-field-hover: color-mix(in srgb, var(--zc-text) 7%, transparent);
+  --zc-field-line: transparent;
+  --zc-field-line-hover: transparent;
+
+  &:not([breakout-extend]) {
     & > .urlbar-background {
       background-color: var(--zc-field) !important;
       box-shadow: inset 0 0 0 1px var(--zc-field-line) !important;
@@ -645,6 +649,39 @@
       box-shadow: inset 0 0 0 1px var(--zc-field-line-hover) !important;
     }
 
+    & :is(#zen-site-data-icon-button, #zen-copy-url-button) {
+      transition: opacity 0.2s ease !important;
+    }
+  }
+}
+
+/* Boxed and Full width: an outlined box like the dropdowns in settings,
+   darker than the toolbar's card in Cards and the page's color on the
+   window in Flat. It's a little shorter than the field, to leave room
+   around it on the toolbar. */
+@media -moz-pref("mod.zencard.urlbar", "full") or -moz-pref("mod.zencard.urlbar", "centered") {
+  :root:not([zen-single-toolbar="true"], [zc-customize-layout="single"]):not([zen-private-window="true"]) #urlbar {
+    --zc-field: var(--zc-frame);
+    --zc-field-hover: var(--zc-frame);
+    --zc-field-line: var(--zc-card-line);
+    --zc-field-line-hover: var(--zc-line-strong);
+    --zc-field-trim: 2px;
+
+    @media -moz-pref("mod.zencard.surface", "flat") {
+      --zc-field: var(--zc-page);
+      --zc-field-hover: var(--zc-page);
+    }
+
+    &:not([breakout-extend]) > .urlbar-background {
+      margin-block: var(--zc-field-trim) !important;
+    }
+  }
+}
+
+/* Plain: the domain is slightly dimmed until the field is hovered or
+   focused, when it brightens and the buttons fade in */
+@media not (-moz-pref("mod.zencard.urlbar", "full") or -moz-pref("mod.zencard.urlbar", "centered")) {
+  :root:not([zen-single-toolbar="true"], [zc-customize-layout="single"]):not([zen-private-window="true"]) #urlbar:not([breakout-extend]) {
     & .urlbar-input {
       opacity: 0.7 !important;
       transition: opacity 0.2s ease !important;
@@ -652,10 +689,6 @@
 
     &:is(:hover, [focused]) .urlbar-input {
       opacity: 1 !important;
-    }
-
-    & :is(#zen-site-data-icon-button, #zen-copy-url-button) {
-      transition: opacity 0.2s ease !important;
     }
   }
 }
@@ -873,7 +906,7 @@
     font-size: 1.05em !important;
 
     & > .urlbar-background {
-      margin: 1px !important;
+      margin: var(--zc-field-trim, 1px) 1px !important;
       background-color: var(--zc-field-hover) !important;
       border-radius: 8px !important;
       outline: none !important;
