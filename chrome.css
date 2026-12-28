@@ -43,6 +43,8 @@
      address bar and dialogs. Keep the blur short: a wide fade has too few
      shades between dark colors and shows as strips. */
   --zc-float-shadow: light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.45));
+  /* The see-through background's grain, only on dark frames (below) */
+  --zc-grain: var(--zc-grain-image);
   /* How they come and go: a short slide from their edge, with a quick
      fade so they look solid almost at once. Going out, the fade waits
      until the end of the slide. */
@@ -84,6 +86,7 @@
     --zc-text: #1f1e1d;
     --zc-accent: #c96442;
     --zc-scheme: light;
+    --zc-grain: none;
 
     --zc-page: color-mix(in srgb, white 60%, var(--zc-frame));
     --zc-surface: color-mix(in srgb, white 45%, var(--zc-frame));
@@ -115,6 +118,7 @@
     --zc-text: var(--mod-zencard-text, #e8e6dc);
     --zc-accent: var(--mod-zencard-accent, #d97757);
     --zc-scheme: dark;
+    --zc-grain: var(--zc-grain-image);
 
     --zc-page: color-mix(in srgb, var(--zc-text) 4%, var(--zc-frame));
     --zc-surface: color-mix(in srgb, var(--zc-text) 8%, var(--zc-frame));
@@ -124,6 +128,7 @@
   @media -moz-pref("mod.zencard.customlight") {
     :root {
       --zc-scheme: light;
+      --zc-grain: none;
 
       --zc-page: color-mix(in srgb, white 60%, var(--zc-frame));
       --zc-surface: color-mix(in srgb, white 45%, var(--zc-frame));
@@ -402,10 +407,46 @@
        focused), 70% of a darker frame color (62% frame, the rest black)
        matches both its brightness and how much color comes through; the
        plain frame color needed 85% and let half as much through. Light
-       mode keeps the plain frame color. */
+       mode keeps the plain frame color.
+       So little of the desktop comes through that its blur is left with a
+       few shades, seen as patches with faint edges. The grain breaks the
+       edges up: black pixels between 0 and 12/255 opaque, which mostly
+       vary how much desktop comes through, by about one shade in all. More
+       would show as texture. It must land on whole screen pixels, or
+       scaling averages it away. Light frames would show it, so they have
+       none. */
     @media (-moz-platform: windows) {
+      :root {
+        --zc-grain-image: url("data:image/png;base64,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");
+        --zc-grain-size: 64px;
+      }
+
+      @media (resolution: 1.25dppx) {
+        :root {
+          --zc-grain-size: calc(64px / 1.25);
+        }
+      }
+
+      @media (resolution: 1.5dppx) {
+        :root {
+          --zc-grain-size: calc(64px / 1.5);
+        }
+      }
+
+      @media (resolution: 1.75dppx) {
+        :root {
+          --zc-grain-size: calc(64px / 1.75);
+        }
+      }
+
+      @media (resolution: 2dppx) {
+        :root {
+          --zc-grain-size: 32px;
+        }
+      }
+
       :root:not([popup-window], [customizing]):not([zen-private-window="true"]) #zen-main-app-wrapper {
-        background: light-dark(
+        background: var(--zc-grain) 0 0 / var(--zc-grain-size), light-dark(
           color-mix(in srgb, var(--zc-frame) 85%, transparent),
           color-mix(in srgb, color-mix(in srgb, var(--zc-frame) 62%, black) 70%, transparent)
         ) !important;
