@@ -39,7 +39,9 @@
   --zc-accent: #d97757;
   --zc-scheme: dark;
   --zc-radius: 10px;
-  /* Under cards that slide in over the page (compact mode) */
+  /* Under cards that slide in over the page (compact mode), the open
+     address bar and dialogs. Keep the blur short: a wide fade has too few
+     shades between dark colors and shows as strips. */
   --zc-float-shadow: light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.45));
   /* How they come and go: a short slide from their edge, with a quick
      fade so they look solid almost at once. Going out, the fade waits
@@ -4090,7 +4092,7 @@ slot[part="content"]:only-child {
   outline: none !important;
   border-radius: 12px !important;
   corner-shape: round !important;
-  box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.55) !important;
+  box-shadow: 0 8px 24px var(--zc-float-shadow) !important;
   overflow: clip !important;
 
   /* Zen fades the box out over 0.2s, easing in, so it lingers before it
@@ -4427,6 +4429,6 @@ slot[part="content"]:only-child {
 
   .zen-settings-dialog {
     border-radius: 12px !important;
-    box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.55) !important;
+    box-shadow: 0 8px 24px var(--zc-float-shadow) !important;
   }
 }

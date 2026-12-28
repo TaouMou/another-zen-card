@@ -49,6 +49,9 @@
     --zc-raised: color-mix(in srgb, var(--zc-text) 12%, var(--zc-frame));
     --zc-line: color-mix(in srgb, var(--zc-text) 13%, var(--zc-frame));
     --zc-muted: color-mix(in srgb, var(--zc-text) 62%, var(--zc-frame));
+    /* Under dialogs, as in chrome.css. Kept short: a wide fade has too few
+       shades between dark colors and shows as strips. */
+    --zc-float-shadow: light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.45));
   }
 
   @media -moz-pref("mod.zencard.palette", "ink") {
@@ -395,7 +398,7 @@
     border: 1px solid var(--zc-line) !important;
     outline: none !important;
     border-radius: 12px !important;
-    box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.55) !important;
+    box-shadow: 0 8px 24px var(--zc-float-shadow) !important;
     min-width: 0 !important;
     width: fit-content !important;
     max-width: min(860px, 92vw) !important;
@@ -890,7 +893,7 @@
     outline: none !important;
     border-radius: 12px !important;
     corner-shape: round !important;
-    box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.55) !important;
+    box-shadow: 0 8px 24px var(--zc-float-shadow) !important;
     overflow: clip !important;
 
     /* Zen marks the box [zen-closing] and closes the dialog when its
