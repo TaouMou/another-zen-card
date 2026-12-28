@@ -1714,10 +1714,24 @@
   }
 }
 
-/* Bar (saved as "ribbon"): Soft with a small accent bar at the left edge */
+/* Accent bar (saved as "ribbon"): Soft with a small accent line, round at
+   both ends, at the left edge */
 @media -moz-pref("mod.zencard.tabstyle", "ribbon") {
-  :root:not([zen-private-window="true"]) .tabbrowser-tab {
-    --zc-tab-fill: linear-gradient(var(--zc-accent), var(--zc-accent)) 3px 50% / 3px 16px no-repeat, color-mix(in srgb, var(--zc-text) 10%, transparent);
+  :root:not([zen-private-window="true"]) .tabbrowser-tab[visuallyselected]:not([zen-essential]) > .tab-stack > .tab-background {
+    position: relative !important;
+
+    &::after {
+      content: "" !important;
+      position: absolute !important;
+      left: 3px !important;
+      top: calc(50% - 8px) !important;
+      width: 3px !important;
+      height: 16px !important;
+      border-radius: 1.5px !important;
+      corner-shape: round !important;
+      background: var(--zc-accent) !important;
+      pointer-events: none !important;
+    }
   }
 }
 
