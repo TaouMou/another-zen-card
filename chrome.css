@@ -1742,17 +1742,15 @@
     outline: none !important;
   }
 
-  /* Zen moves both lines by the same 6px, which leaves them touching */
+  /* One line: the row is too short for two, and the toolbar already
+     shows the address */
   & .tabbrowser-tab[zen-developer-sublabel] {
     & .tab-label {
-      transform: translateY(-7px) !important;
+      transform: none !important;
     }
 
     & .zen-tab-sublabel {
-      transform: translateY(-3px) !important;
-      font-size: 11px !important;
-      color: color-mix(in srgb, var(--zc-text) 70%, var(--zc-frame)) !important;
-      opacity: 1 !important;
+      display: none !important;
     }
   }
 }
