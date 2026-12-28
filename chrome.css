@@ -40,7 +40,7 @@
   --zc-scheme: dark;
   --zc-radius: 10px;
   /* Under cards that slide in over the page (compact mode), the open
-     address bar and dialogs. Keep the blur short: a wide fade has too few
+     address bar. Keep the blur short: a wide fade has too few
      shades between dark colors and shows as strips. */
   --zc-float-shadow: light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.45));
   /* The see-through background's grain, only on dark frames (below) */
@@ -4125,7 +4125,8 @@ slot[part="content"]:only-child {
 /* ---- Prompts ----
    Dialogs a site or the browser opens over a tab ("Leave page?",
    alerts...) use the same box as the settings dialogs; give it the same
-   card. The prompt's page inside is themed by content.css. */
+   card, without a shadow (see content.css). The prompt's page inside is
+   themed by content.css. */
 :root:not([zen-private-window="true"]) .dialogBox {
   background-color: var(--zc-page) !important;
   color: var(--zc-text) !important;
@@ -4133,7 +4134,7 @@ slot[part="content"]:only-child {
   outline: none !important;
   border-radius: 12px !important;
   corner-shape: round !important;
-  box-shadow: 0 8px 24px var(--zc-float-shadow) !important;
+  box-shadow: none !important;
   overflow: clip !important;
 
   /* Zen fades the box out over 0.2s, easing in, so it lingers before it
@@ -4470,6 +4471,6 @@ slot[part="content"]:only-child {
 
   .zen-settings-dialog {
     border-radius: 12px !important;
-    box-shadow: 0 8px 24px var(--zc-float-shadow) !important;
+    box-shadow: none !important;
   }
 }
