@@ -404,15 +404,15 @@
   }
 
   /* ---- Sine's mod settings dialog ----
-     A card like the browser's sidebar and page: the theme's border and
-     corners, a quiet header with a bare close button, dropdowns and text
+     The window's color with the groups of rows as cards on it, the two
+     colors of the Cards style: the theme's border and corners, a quiet header with a bare close button, dropdowns and text
      boxes as inset fields like the sidebar's address field, checkboxes
      as switches, and Sine's separators as small labels above each group
      of rows, which share a card. Color fields get a border in the
      color typed in them ("border": "value" in preferences.json), so
      their default border only applies when Sine hasn't set one. */
   dialog.sineItemPreferenceDialog {
-    background: var(--zc-page) !important;
+    background: var(--zc-frame) !important;
     color: var(--zc-text) !important;
     border: 1px solid var(--zc-line) !important;
     border-radius: 12px !important;
@@ -475,11 +475,10 @@
     max-width: none !important;
     padding: 6px 16px 14px !important;
 
-    /* Rows next to each other form a card: only an outline, as a fill
-       would be a second tint on the dialog. Each has its own border,
+    /* Rows next to each other form a card. Each has its own border,
        overlapping its neighbor's, so a group still closes when Sine hides
        its last row. */
-    & > hbox:not(#version-container) {
+    & > hbox:has(> :is(menulist, input, checkbox)) {
       box-sizing: border-box !important;
       min-height: 46px !important;
       margin: 0 !important;
@@ -488,20 +487,36 @@
       align-items: center !important;
       justify-content: space-between !important;
       border: 1px solid var(--zc-line) !important;
-      background: transparent !important;
+      background: var(--zc-page) !important;
 
-      &:not(hbox + hbox) {
+      &:not(hbox:has(> :is(menulist, input, checkbox)) + hbox) {
         border-start-start-radius: 10px !important;
         border-start-end-radius: 10px !important;
       }
 
-      &:is(hbox + hbox) {
+      &:is(hbox:has(> :is(menulist, input, checkbox)) + hbox) {
         margin-top: -1px !important;
       }
 
-      &:not(:has(+ hbox)) {
+      &:not(:has(+ hbox > :is(menulist, input, checkbox))) {
         border-end-start-radius: 10px !important;
         border-end-end-radius: 10px !important;
+      }
+    }
+
+    /* Rows with only text (the headings in Sine's own settings) look like
+       the separators' labels */
+    & > hbox:not(#version-container, :has(> :is(menulist, input, checkbox))) {
+      min-height: 0 !important;
+      margin: 0 !important;
+      padding: 14px 0 4px !important;
+      font-size: 11px !important;
+
+      & > .sineItemPreferenceLabel,
+      & > .sineItemPreferenceLabel * {
+        color: var(--zc-muted) !important;
+        font-size: 11px !important;
+        font-weight: 400 !important;
       }
     }
 
@@ -629,6 +644,7 @@
   /* Readme dialogs (opened from a marketplace card) reuse the same
      dialog and need more room for their text */
   dialog.sineItemPreferenceDialog:has(.markdown-body) {
+    background: var(--zc-page) !important;
     width: min(860px, 92vw) !important;
   }
 
