@@ -1935,6 +1935,19 @@
     max-width: none !important;
   }
 
+  /* So is the row above it (window dots, menu, back, forward, reload) */
+  :root[zen-single-toolbar="true"]:not([zen-compact-mode="true"], [inDOMFullscreen="true"], [popup-window], [customizing], [zen-private-window="true"]) #navigator-toolbox#navigator-toolbox[zen-sidebar-expanded="true"] #zen-sidebar-top-buttons {
+    margin: 0 calc(-1 * var(--zen-toolbox-padding)) var(--zen-element-separation) !important;
+    width: calc(100% + 2 * var(--zen-toolbox-padding)) !important;
+    max-width: none !important;
+    box-sizing: border-box !important;
+    padding-inline: 4px !important;
+    border-radius: var(--zc-card-radius) !important;
+    corner-shape: round !important;
+    background: var(--zc-dock) !important;
+    box-shadow: inset 0 0 0 1px var(--zc-dock-line) !important;
+  }
+
   /* Zen gives the toolbar a fixed height, so the gap goes on it rather
      than on the field */
   :root[zen-single-toolbar="true"]:not([zen-compact-mode="true"], [customizing], [zen-private-window="true"]) #navigator-toolbox[zen-sidebar-expanded="true"] #nav-bar {
@@ -2118,10 +2131,6 @@
         width: var(--tab-collapsed-background-width, 38px) !important;
         height: 36px !important;
       }
-
-      & > :not([zc-action="new-tab"], [zc-action="search"]) {
-        display: none !important;
-      }
     }
 
     & > .zen-current-workspace-indicator,
@@ -2186,9 +2195,6 @@
 
   & > [zc-action="new-tab"] { list-style-image: url("chrome://browser/skin/zen-icons/plus.svg") !important; }
   & > [zc-action="search"] { list-style-image: url("chrome://browser/skin/zen-icons/search-glass.svg") !important; }
-  & > [zc-action="history"] { list-style-image: url("chrome://browser/skin/zen-icons/history.svg") !important; }
-  & > [zc-action="downloads"] { list-style-image: url("chrome://browser/skin/zen-icons/downloads.svg") !important; }
-  & > [zc-action="extensions"] { list-style-image: url("chrome://browser/skin/zen-icons/extension.svg") !important; }
 }
 
 /* Segmented space switcher: the space icons sit in one rounded track,

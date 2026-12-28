@@ -582,17 +582,12 @@
   });
 
   // ---- Icon row above the tabs ----
-  // New Tab, address bar, history, downloads and extensions, at the top of
-  // each space. chrome.css shows the row (collapsed, only the
-  // first two, stacked) and hides the list's own New Tab for it. The buttons only name Zen's
-  // commands, so Zen decides what they open: the Library's History and
-  // Downloads, or Firefox's when the Library is off.
+  // New Tab and the address bar, at the top of each space. chrome.css shows
+  // the row (collapsed, stacked) and hides the list's own New Tab for it.
+  // The buttons only name Zen's commands, so Zen decides what they do.
   const SPACE_ACTIONS = [
     ["new-tab", "cmd_newNavigatorTab", "tabs-toolbar-new-tab", "New Tab"],
     ["search", "Browser:OpenLocation", null, "Search"],
-    ["history", "Browser:ShowAllHistory", "appmenuitem-history", "History"],
-    ["downloads", "Tools:Downloads", "appmenuitem-downloads", "Downloads"],
-    ["extensions", "Tools:Addons", "appmenuitem-extensions", "Extensions"],
   ];
   let spaceActionLabels = SPACE_ACTIONS.map(action => action[3]);
 
