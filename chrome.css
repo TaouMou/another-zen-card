@@ -2048,6 +2048,24 @@
   }
 }
 
+/* Flat, sidebar expanded: the empty row above Essentials goes too (see
+   Cards, above). Collapsed, Zen runs the toolbar over the sidebar, so the
+   row's room stays. Without Essentials (Zen then pads the space by 2px)
+   the icon row comes first, and drops its own top padding to be level with
+   the toolbar's buttons. */
+@media -moz-pref("mod.zencard.surface", "flat") and (not (-moz-platform: macos)) {
+  :root:not([zen-compact-mode="true"], [inDOMFullscreen="true"], [popup-window], [customizing], [zen-private-window="true"]) #navigator-toolbox[zen-sidebar-expanded="true"],
+  :root[zen-compact-mode="true"]:not([inDOMFullscreen="true"], [popup-window], [customizing], [zen-private-window="true"]) #navigator-toolbox[zen-sidebar-expanded="true"][animate="true"] {
+    & #zen-sidebar-top-buttons:not(:has(#zen-sidebar-top-buttons-customization-target > :not(#zen-sidebar-top-buttons-separator), .titlebar-buttonbox-container)) {
+      display: none !important;
+
+      & ~ #titlebar zen-workspace[style*="padding-top: 2px"] > .zc-space-actions {
+        padding-top: 0 !important;
+      }
+    }
+  }
+}
+
 /* Header: the space name as a small muted label. The space's icon (or
    the chevron that folds pinned tabs) only shows on hover, or while
    pinned tabs are folded, so that control keeps working. The row is a
