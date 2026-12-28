@@ -475,7 +475,8 @@
     max-width: none !important;
     padding: 6px 16px 14px !important;
 
-    /* Rows next to each other form a card. Each has its own border,
+    /* Rows next to each other form a card: only an outline, as a fill
+       would be a second tint on the dialog. Each has its own border,
        overlapping its neighbor's, so a group still closes when Sine hides
        its last row. */
     & > hbox:not(#version-container) {
@@ -487,7 +488,7 @@
       align-items: center !important;
       justify-content: space-between !important;
       border: 1px solid var(--zc-line) !important;
-      background: color-mix(in srgb, var(--zc-text) 2%, var(--zc-page)) !important;
+      background: transparent !important;
 
       &:not(hbox + hbox) {
         border-start-start-radius: 10px !important;
