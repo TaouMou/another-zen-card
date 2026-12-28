@@ -48,7 +48,7 @@
     --zc-surface: color-mix(in srgb, var(--zc-text) 8%, var(--zc-frame));
     --zc-raised: color-mix(in srgb, var(--zc-text) 12%, var(--zc-frame));
     --zc-line: color-mix(in srgb, var(--zc-text) 13%, var(--zc-frame));
-    --zc-muted: color-mix(in srgb, var(--zc-text) 62%, var(--zc-frame));
+    --zc-muted: color-mix(in srgb, var(--zc-text) 65%, var(--zc-frame));
   }
 
   @media -moz-pref("mod.zencard.palette", "ink") {
@@ -1076,7 +1076,7 @@
   --zc-frame: #1f1e1d;
   --zc-text: #e8e6dc;
   --zc-line: color-mix(in srgb, var(--zc-text) 13%, var(--zc-frame));
-  --zc-muted: color-mix(in srgb, var(--zc-text) 62%, var(--zc-frame));
+  --zc-muted: color-mix(in srgb, var(--zc-text) 65%, var(--zc-frame));
   --pip-highlight-style: solid var(--zc-line) !important;
   --pip-highlight-width: 1px !important;
   --pip-border-radius-toggle: 8px !important;

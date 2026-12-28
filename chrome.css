@@ -59,7 +59,10 @@
   --zc-surface: color-mix(in srgb, var(--zc-text) 8%, var(--zc-frame));
   --zc-raised: color-mix(in srgb, var(--zc-text) 12%, var(--zc-frame));
   --zc-line: color-mix(in srgb, var(--zc-text) 13%, var(--zc-frame));
-  --zc-muted: color-mix(in srgb, var(--zc-text) 55%, var(--zc-frame));
+  /* Secondary text and quiet icons: the lowest round share that keeps
+     4.5:1 contrast on every surface of every palette. Same value in
+     content.css. */
+  --zc-muted: color-mix(in srgb, var(--zc-text) 65%, var(--zc-frame));
 }
 
 @media -moz-pref("mod.zencard.palette", "ink") {
