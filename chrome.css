@@ -2059,7 +2059,8 @@
     & #zen-sidebar-top-buttons:not(:has(#zen-sidebar-top-buttons-customization-target > :not(#zen-sidebar-top-buttons-separator), .titlebar-buttonbox-container)) {
       display: none !important;
 
-      & ~ #titlebar zen-workspace[style*="padding-top: 2px"] > .zc-space-actions {
+      & ~ #titlebar zen-workspace[style*="padding-top: 2px"] > .zc-space-actions,
+      & ~ #titlebar:has(zen-workspace[active][style*="padding-top: 2px"]) > #zc-actions {
         padding-top: 0 !important;
       }
     }
@@ -2215,7 +2216,10 @@
 }
 
 /* The icon row, added by the script: with it, New Tab is its first
-   button and the one in the list would be a second */
+   button and the one in the list would be a second. Customize Toolbar can
+   change the row, so it's one toolbar for all spaces (#zc-actions), over
+   the empty box each space keeps for it (.zc-space-actions, as tall as the
+   row). If the script can't add the toolbar, the boxes hold fixed buttons. */
 :root:not([zen-private-window="true"]) #navigator-toolbox[zen-sidebar-expanded="true"] zen-workspace[zc-actions] {
   & > .zc-space-actions {
     display: flex !important;
@@ -2226,8 +2230,155 @@
   }
 }
 
+#navigator-toolbox#navigator-toolbox[zc-actions-bar] {
+  & #titlebar {
+    position: relative !important;
+  }
+
+  & zen-workspace[active] > .zc-space-actions {
+    anchor-name: --zc-actions !important;
+  }
+
+  & zen-workspace[zc-actions] > .zc-space-actions {
+    box-sizing: border-box !important;
+    height: var(--zc-actions-height, 40px) !important;
+    padding: 0 !important;
+  }
+}
+
+/* The titlebar is as wide as the sidebar less Zen's padding, and a space
+   runs past it on both sides, so the row does too */
+#zc-actions {
+  position: absolute !important;
+  position-anchor: --zc-actions !important;
+  top: anchor(top) !important;
+  left: anchor(left) !important;
+  width: anchor-size(width) !important;
+  z-index: 1 !important;
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 8px var(--zc-row-inset) 0 !important;
+  appearance: none !important;
+  background: none !important;
+  border: none !important;
+  -moz-window-dragging: no-drag !important;
+
+  /* Emptied in Customize Toolbar: no gap */
+  &:not(:has(> #zc-actions-target > *)) {
+    padding: 0 !important;
+  }
+
+  /* Four buttons fit Zen's default sidebar width and seven fit 260px;
+     more wrap */
+  & > #zc-actions-target {
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+    min-width: 0 !important;
+
+    & > * {
+      flex: 1 1 0 !important;
+      min-width: 32px !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    /* Several buttons in one (zoom, cut/copy/paste): room for each.
+       Extensions share the class but show one button. */
+    & > .toolbaritem-combined-buttons:not(.unified-extensions-item) {
+      flex: 3 1 96px !important;
+      gap: 4px !important;
+
+      & > separator {
+        display: none !important;
+      }
+    }
+
+    /* The zoom level is text, not an icon */
+    & > #zoom-controls > #zoom-reset-button {
+      & > .toolbarbutton-text {
+        display: block !important;
+        flex: none !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        margin: auto !important;
+        padding: 0 !important;
+        font-size: 11px !important;
+      }
+
+      & > .toolbarbutton-icon {
+        display: none !important;
+      }
+    }
+
+    /* Extensions: the button only, not the name and menu they show in the
+       extensions panel */
+    & :is(.unified-extensions-item-contents, .unified-extensions-item-menu-button) {
+      display: none !important;
+    }
+  }
+}
+
+:root:not([zen-sidebar-expanded="true"]) #zc-actions:has(> #zc-actions-target > *) {
+  padding: 6px 0 8px !important;
+
+  & > #zc-actions-target {
+    flex-flow: column nowrap !important;
+    align-items: center !important;
+
+    & > * {
+      flex: none !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      width: var(--tab-collapsed-background-width, 38px) !important;
+    }
+
+    & > .toolbarbutton-1 {
+      align-items: center !important;
+      width: var(--tab-collapsed-background-width, 38px) !important;
+    }
+
+    /* The minimum is for Zen's Compact Mode button: its flex="1" makes it
+       shrink to its icon in a column */
+    & .toolbarbutton-1 {
+      flex: none !important;
+      height: 36px !important;
+      min-height: 36px !important;
+    }
+
+    & > * .toolbarbutton-1 {
+      width: 100% !important;
+    }
+  }
+}
+
+/* Customize Toolbar hides the tabs and the boxes with them, so there the
+   row is a drop area at the top of the sidebar, above the footer's */
+:root[customizing] #zc-actions {
+  position: static !important;
+  order: -1 !important;
+  width: auto !important;
+  margin-top: 8px !important;
+  padding: 5px !important;
+  border: 1px dashed color-mix(in srgb, var(--zc-accent) 55%, transparent) !important;
+  border-radius: 8px !important;
+  background: color-mix(in srgb, var(--zc-accent) 6%, transparent) !important;
+
+  & > #zc-actions-target {
+    min-height: 32px !important;
+  }
+
+  & toolbarpaletteitem > * {
+    flex: 1 1 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}
+
 /* Collapsed: the row becomes a column.
-   The space's letter goes (its menu is a right-click on these buttons),
+   The space's letter goes (its menu is a right-click on the row),
    and so does the divider, for a plain gap after pinned tabs. */
 :root:not([zen-sidebar-expanded="true"], [zen-private-window="true"]) #navigator-toolbox zen-workspace {
   &[zc-actions] {
@@ -2267,51 +2418,57 @@
   gap: 4px !important;
   padding: 8px var(--zc-row-inset) 0 !important;
   -moz-window-dragging: no-drag !important;
-
-  & > toolbarbutton {
-    appearance: none !important;
-    flex: 1 1 0 !important;
-    min-width: 0 !important;
-    height: 32px !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    align-items: center !important;
-    justify-content: center !important;
-    border-radius: 8px !important;
-    background: color-mix(in srgb, var(--zc-text) 4%, transparent) !important;
-    color: var(--zc-muted) !important;
-    fill: currentColor !important;
-    -moz-context-properties: fill, fill-opacity !important;
-    transition: background-color 0.15s ease, color 0.15s ease !important;
-
-    &:hover {
-      background: color-mix(in srgb, var(--zc-text) 9%, transparent) !important;
-      color: var(--zc-text) !important;
-    }
-
-    &:active {
-      background: color-mix(in srgb, var(--zc-text) 13%, transparent) !important;
-    }
-
-    & > .toolbarbutton-icon {
-      width: 16px !important;
-      height: 16px !important;
-      margin: 0 !important;
-    }
-
-    & > .toolbarbutton-text {
-      display: none !important;
-    }
-  }
-
-  & > [zc-action="new-tab"] { list-style-image: url("chrome://browser/skin/zen-icons/plus.svg") !important; }
-  & > [zc-action="search"] { list-style-image: url("chrome://browser/skin/zen-icons/search-glass.svg") !important; }
-  & > [zc-action="reopen"] { list-style-image: url("chrome://browser/skin/zen-icons/u-turn-to-left.svg") !important; }
-  & > [zc-action="compact"] { list-style-image: url("chrome://browser/skin/zen-icons/sidebar.svg") !important; }
 }
 
-/* Three buttons in every layout: Search only where there is no top
-   toolbar with the address bar, in place of Reopen Closed Tab */
+.zc-space-actions > toolbarbutton,
+#zc-actions-target .toolbarbutton-1 {
+  appearance: none !important;
+  flex: 1 1 0 !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 32px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 8px !important;
+  background: color-mix(in srgb, var(--zc-text) 4%, transparent) !important;
+  color: var(--zc-muted) !important;
+  fill: currentColor !important;
+  -moz-context-properties: fill, fill-opacity !important;
+  transition: background-color 0.15s ease, color 0.15s ease !important;
+
+  &:hover {
+    background: color-mix(in srgb, var(--zc-text) 9%, transparent) !important;
+    color: var(--zc-text) !important;
+  }
+
+  &:active {
+    background: color-mix(in srgb, var(--zc-text) 13%, transparent) !important;
+  }
+
+  & .toolbarbutton-icon {
+    width: 16px !important;
+    height: 16px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: none !important;
+  }
+
+  & > .toolbarbutton-text {
+    display: none !important;
+  }
+}
+
+/* Anywhere the buttons are: they can be moved to other toolbars */
+[zc-action="new-tab"] { list-style-image: url("chrome://browser/skin/zen-icons/plus.svg") !important; }
+[zc-action="search"] { list-style-image: url("chrome://browser/skin/zen-icons/search-glass.svg") !important; }
+[zc-action="reopen"] { list-style-image: url("chrome://browser/skin/zen-icons/u-turn-to-left.svg") !important; }
+[zc-action="compact"] { list-style-image: url("chrome://browser/skin/zen-icons/sidebar.svg") !important; }
+
+/* Fixed buttons: three in every layout, with Search only where there is no
+   top toolbar with the address bar, in place of Reopen Closed Tab */
 :root:not([zen-single-toolbar="true"], [zc-customize-layout="single"]) .zc-space-actions > [zc-action="search"],
 :root:is([zen-single-toolbar="true"], [zc-customize-layout="single"]) .zc-space-actions > [zc-action="reopen"] {
   display: none !important;

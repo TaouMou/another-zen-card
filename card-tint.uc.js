@@ -582,11 +582,17 @@
   });
 
   // ---- Icon row above the tabs ----
-  // New Tab, Reopen Closed Tab and Compact Mode, at the top of each space.
-  // chrome.css shows the row (collapsed, stacked), hides the list's own New
-  // Tab for it, and shows Search in place of Reopen in the sidebar-only
-  // layout, where the address bar isn't always in view.
+  // A toolbar of its own, so Customize Toolbar can change it: New Tab,
+  // Reopen Closed Tab and Compact Mode to start with. A toolbar button
+  // exists once per window, so all spaces share one row. It floats over an
+  // empty box that each space keeps for it (.zc-space-actions), placed by
+  // chrome.css, and this script gives those boxes the row's height.
+  // If Firefox or Zen ever refuses the toolbar, each space gets its own
+  // three fixed buttons in that box instead (Search in place of Reopen in
+  // the sidebar-only layout, where the address bar isn't always in view).
   // The buttons only name Zen's commands, so Zen decides what they do.
+  // Their ids are saved in people's toolbar layouts: don't rename them.
+  const ACTIONS_AREA = "zc-actions";
   const SPACE_ACTIONS = [
     ["new-tab", "cmd_newNavigatorTab", "tabs-toolbar-new-tab", "New Tab"],
     ["search", "Browser:OpenLocation", null, "Search"],
@@ -594,13 +600,101 @@
     ["compact", "cmd_zenCompactModeToggle", "zen-toggle-compact-mode-button", "Compact Mode"],
   ];
   let spaceActionLabels = SPACE_ACTIONS.map(action => action[3]);
+  let actionsBar = null;
 
-  function labelSpaceActions(row) {
-    [...row.children].forEach((button, i) => {
-      button.setAttribute("tooltiptext", spaceActionLabels[i]);
-      button.setAttribute("aria-label", spaceActionLabels[i]);
+  function setUpAction(button, i) {
+    button.setAttribute("zc-action", SPACE_ACTIONS[i][0]);
+    button.setAttribute("command", SPACE_ACTIONS[i][1]);
+    labelAction(button, i);
+  }
+
+  function labelAction(button, i) {
+    for (const name of ["label", "tooltiptext", "aria-label"]) {
+      button.setAttribute(name, spaceActionLabels[i]);
+    }
+  }
+
+  function labelSpaceActions() {
+    SPACE_ACTIONS.forEach(([name], i) => {
+      const button = actionsBar && CustomizableUI.getWidget(`zc-${name}`)?.forWindow(window)?.node;
+      if (button) {
+        labelAction(button, i);
+      }
+      document
+        .querySelectorAll(`.zc-space-actions > [zc-action="${name}"]`)
+        .forEach(fixed => labelAction(fixed, i));
     });
   }
+
+  // The buttons and the area are shared by all windows: the first one adds
+  // them, and they stay when it closes
+  function addActionsBar() {
+    const titlebar = document.getElementById("titlebar");
+    if (!titlebar || document.getElementById(ACTIONS_AREA)) {
+      return;
+    }
+    let bar = null;
+    try {
+      SPACE_ACTIONS.forEach(([name], i) => {
+        const id = `zc-${name}`;
+        if (CustomizableUI.getWidget(id)?.provider !== CustomizableUI.PROVIDER_API) {
+          CustomizableUI.createWidget({
+            id,
+            label: spaceActionLabels[i],
+            localized: false,
+            onCreated: button => setUpAction(button, i),
+          });
+        }
+      });
+      if (!CustomizableUI.areas.includes(ACTIONS_AREA)) {
+        CustomizableUI.registerArea(ACTIONS_AREA, {
+          type: CustomizableUI.TYPE_TOOLBAR,
+          defaultPlacements: ["zc-new-tab", "zc-reopen", "zc-compact"],
+          defaultCollapsed: null,
+        });
+      }
+      titlebar.append(
+        window.MozXULElement.parseXULToFragment(`
+          <toolbar id="${ACTIONS_AREA}" class="browser-toolbar customization-target" mode="icons"
+            customizable="true" skipintoolbarset="true" context="toolbar-context-menu"
+            customizationtarget="${ACTIONS_AREA}-target">
+            <hbox id="${ACTIONS_AREA}-target" class="customization-target" flex="1"/>
+          </toolbar>
+        `)
+      );
+      bar = document.getElementById(ACTIONS_AREA);
+      CustomizableUI.registerToolbarNode(bar);
+    } catch (e) {
+      console.error("Another Zen Card: couldn't add the customizable buttons, using fixed ones", e);
+      bar?.remove();
+      return;
+    }
+    actionsBar = bar;
+    gNavToolbox.setAttribute("zc-actions-bar", "true");
+    // Collapsed, the space's name isn't there to open the space's menu, so
+    // a right-click here does. Capturing, so it's set before the menu opens.
+    bar.addEventListener(
+      "contextmenu",
+      () => {
+        const collapsed = gNavToolbox.getAttribute("zen-sidebar-expanded") !== "true";
+        bar.setAttribute(
+          "context",
+          collapsed && !root.hasAttribute("customizing") ? "zenWorkspaceMoreActions" : "toolbar-context-menu"
+        );
+      },
+      true
+    );
+    actionsBarObserver.observe(bar, { box: "border-box" });
+  }
+
+  const actionsBarObserver = new ResizeObserver(
+    timed("icon row", () => {
+      // In Customize Toolbar the row is a drop area with a size of its own
+      if (!root.hasAttribute("customizing")) {
+        gNavToolbox.style.setProperty("--zc-actions-height", `${actionsBar.getBoundingClientRect().height}px`);
+      }
+    })
+  );
 
   function addSpaceActions() {
     for (const space of document.querySelectorAll("#tabbrowser-arrowscrollbox > zen-workspace")) {
@@ -610,15 +704,15 @@
       }
       const row = document.createXULElement("hbox");
       row.className = "zc-space-actions";
-      // The space's own menu: collapsed, its name isn't there to open it
-      row.setAttribute("context", "zenWorkspaceMoreActions");
-      for (const [name, command] of SPACE_ACTIONS) {
-        const button = document.createXULElement("toolbarbutton");
-        button.setAttribute("zc-action", name);
-        button.setAttribute("command", command);
-        row.append(button);
+      if (!actionsBar) {
+        // The space's own menu: collapsed, its name isn't there to open it
+        row.setAttribute("context", "zenWorkspaceMoreActions");
+        SPACE_ACTIONS.forEach((action, i) => {
+          const button = document.createXULElement("toolbarbutton");
+          setUpAction(button, i);
+          row.append(button);
+        });
       }
-      labelSpaceActions(row);
       space.indicator.before(row);
       space.setAttribute("zc-actions", "true");
     }
@@ -635,7 +729,7 @@
       spaceActionLabels = SPACE_ACTIONS.map(
         ([, , id, fallback], i) => (id && messages[i]?.attributes?.find(a => a.name === "label")?.value) || fallback
       );
-      document.querySelectorAll(".zc-space-actions").forEach(labelSpaceActions);
+      labelSpaceActions();
     } catch {}
   }
 
@@ -1175,6 +1269,7 @@
       const spaces = document.getElementById("tabbrowser-arrowscrollbox");
       if (spaces) {
         spacesObserver.observe(spaces, { childList: true });
+        addActionsBar();
         addSpaceActions();
         translateSpaceActions();
       }
@@ -1261,6 +1356,7 @@
         gBrowser.tabContainer.removeEventListener("click", onCloseMarkClick, true);
         windowButtonsObserver.disconnect();
         spacesObserver.disconnect();
+        actionsBarObserver.disconnect();
         urlbarResizeObserver.disconnect();
         toolbarItemsObserver.disconnect();
         openUrlbarObserver.disconnect();
